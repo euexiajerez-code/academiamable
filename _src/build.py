@@ -375,6 +375,11 @@ CATALOGO = [
 ]
 
 
+N_LECC = len(LECCIONES)
+N_LABS = sum(1 for Lc in LECCIONES.values() for _, bl in Lc['pasos'] for b in bl if b[0] == 'lab') + N_LECC  # + el repaso de cada lección
+MET_FILAS = ''.join(f'<div class="met-fila" role="row"><span role="cell" class="met-no">{e(a)}</span><span role="cell" class="met-si">{e(b)}</span></div>' for a, b in [('Ves vídeos y lees.', 'Primero tocas y pruebas en un laboratorio; luego la explicación encaja.'), ('Un examen al final.', 'Un repaso relámpago al empezar cada lección: lo que fallas vuelve antes.'), ('Te ponen una nota.', 'Te decimos por qué has fallado, al momento, en normal y en Fácil.'), ('Avanzas lo sepas o no.', 'Un medidor de dominio te dice qué tienes firme y qué repasar, sin bloquearte.'), ('Textos pensados para quien ya sabe.', 'Lectura Fácil validada, audio, letra grande y paso a paso en cada página.'), ('Repites lo que dice el curso.', 'Se lo explicas a alguien de tu vida y se lo mandas por WhatsApp.'), ('Registro, datos y prisas.', 'Sin registro, sin cuentas atrás y con tu progreso guardado en tu móvil.')])
+
+
 def catalogo_tarjetas(h='h3'):
     out = []
     for c in CATALOGO:
@@ -452,13 +457,28 @@ def portada():
 <ul class="ico-rej">{manera_html}</ul>
 </div></section>
 
+<section class="sec metodo-sec" aria-labelledby="metodo-t"><div class="c">
+<div class="met-cab">
+<span class="etq">Lo que nos hace distintos</span>
+<h2 id="metodo-t">El Método AcademiAmable: aquí se aprende <em>tocando</em></h2>
+{B('<p>No es un curso de vídeos con un examen al final. Juntamos siete ideas que la investigación sobre el aprendizaje lleva más de un siglo comprobando, y las hacemos accesibles para cualquier persona: también para quien lee con dificultad.</p>',
+   '<p>Aquí no solo ves vídeos. Aprendes probando y jugando. Está pensado para que lo entienda todo el mundo.</p>')}
+</div>
+<ul class="met-sellos" role="list">
+<li><b class="met-num">{N_LABS}</b><span>laboratorios para tocar y probar en las {N_LECC} primeras lecciones</span></li>
+<li><b class="met-num">2</b><span>versiones de cada texto: normal y Fácil, validada por personas con discapacidad</span></li>
+<li><b class="met-num">7</b><span>principios con base científica, de Montessori (1907) a Roediger y Karpicke (2006)</span></li>
+</ul>
+<div class="met-tabla" role="table" aria-label="Diferencias entre un curso online habitual y AcademiAmable">
+<div class="met-fila met-tit" role="row"><span role="columnheader">En un curso online habitual…</span><span role="columnheader">En AcademiAmable…</span></div>
+{MET_FILAS}
+</div>
+<div class="acc"><a class="btn amarillo" href="/metodo/">Conoce el método, idea a idea</a><a class="btn lin claro" href="{CURL}que-es-y-que-no-es/">Pruébalo en la primera lección</a></div>
+</div></section>
+
 <section class="sec"><div class="c">
-<span class="etq">Cómo se aprende</span>
-<h2>Primero lo pruebas, luego lo entiendes</h2>
-{B('<p>Cada lección dura de 20 a 30 minutos y parte de una situación real. Empieza con un repaso relámpago, tiene laboratorios para tocar y probar, y termina contigo explicándoselo a alguien. Lo que aprendes lo conectas con tu trabajo, tu casa y tu comunidad.</p>',
-   '<p>Cada lección dura media hora o menos. Empieza con un caso de la vida real. Tiene juegos para probar.</p>')}
+<h2 class="sub-h">Así es cada lección</h2>
 <ol class="ciclo">{ciclo_html}</ol>
-<div class="acc"><a class="btn lin" href="/metodo/">Así aprendes aquí: el Método AcademiAmable</a></div>
 <aside class="promo-lab" aria-labelledby="promo-lab-t">
 <div class="promo-lab-txt"><span class="etq">Herramienta gratis</span><h3 id="promo-lab-t">¿Le pides bien las cosas a la IA?</h3>
 {B('<p>Escribe lo que le pedirías a ChatGPT, Gemini o Claude y el evaluador de prompts te dice, al momento, qué le falta y cómo mejorarlo. Gratis, en español y sin registrarte.</p>',
