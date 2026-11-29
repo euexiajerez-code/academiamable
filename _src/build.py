@@ -469,8 +469,8 @@ def portada():
 <p class="aviso hermana">AcademiAmable es la hermana de <a href="https://esamable.es">IA-Mable</a>, las apps sencillas y accesibles para negocios de la Asociación Euexia Rural. IA-Mable hace las apps; AcademiAmable te enseña a usarlas.</p>
 </div></section>
 '''
-    pagina('', 'AcademiAmable · Aprende a usar la IA, a tu manera. Curso gratis',
-           'Academia online de Euexia Rural: curso gratis de inteligencia artificial desde cero, píldoras y talleres. Todo en versión Fácil, con audio y a tu ritmo.',
+    pagina('', 'AcademiAmable · Aprende, a tu manera: IA, tecnología y autismo',
+           'Academia online de Euexia Rural: píldoras, laboratorios, cursos y talleres sobre inteligencia artificial, tecnología centrada en la persona y autismo. Con versión Fácil y a tu ritmo.',
            cuerpo, schema=[ORG, {'@context': 'https://schema.org', '@type': 'WebSite', 'name': 'AcademiAmable', 'url': DOM + '/', 'inLanguage': 'es'}],
            prioridad='1.0')
 
@@ -1215,8 +1215,8 @@ def tecnicos():
              f'Sitemap: {DOM}/sitemap.xml\n')
     ll = '\n'.join(f'- [{t}]({u}): {d}' for t, u, d in LLMS)
     escribir('llms.txt', '# AcademiAmable\n\n> AcademiAmable (academiamable.es) es la academia online de la Asociación Euexia Rural, entidad social de '
-             'Jerez de los Caballeros (Badajoz, Extremadura). Ofrece cursos, píldoras y talleres para aprender a usar la inteligencia artificial y la '
-             'tecnología. Todo tiene versión en lectura fácil validada por personas, audio y opciones de accesibilidad. El primer curso, «IA sin miedo», '
+             'Jerez de los Caballeros (Badajoz, Extremadura). Ofrece píldoras, laboratorios, cursos, talleres y formación a medida sobre inteligencia '
+             'artificial, tecnología centrada en la persona y autismo. Todo tiene versión en lectura fácil validada por personas, audio y opciones de accesibilidad. El primer curso, «IA sin miedo», '
              'es gratis, sin registro y con certificado. Es la hermana formativa de IA-Mable (esamable.es).\n\n'
              f'Contacto: WhatsApp {WA_TXT} · {DOM}\n\n## Páginas\n{ll}\n')
     escribir('manifest.webmanifest', json.dumps({

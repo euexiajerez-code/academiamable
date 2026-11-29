@@ -1,11 +1,11 @@
 # AcademiAmable
 
-> AcademiAmable (academiamable.es) es la academia online de la Asociación Euexia Rural, entidad social de Jerez de los Caballeros (Badajoz, Extremadura). Ofrece cursos, píldoras y talleres para aprender a usar la inteligencia artificial y la tecnología. Todo tiene versión en lectura fácil validada por personas, audio y opciones de accesibilidad. El primer curso, «IA sin miedo», es gratis, sin registro y con certificado. Es la hermana formativa de IA-Mable (esamable.es).
+> AcademiAmable (academiamable.es) es la academia online de la Asociación Euexia Rural, entidad social de Jerez de los Caballeros (Badajoz, Extremadura). Ofrece píldoras, laboratorios, cursos, talleres y formación a medida sobre inteligencia artificial, tecnología centrada en la persona y autismo. Todo tiene versión en lectura fácil validada por personas, audio y opciones de accesibilidad. El primer curso, «IA sin miedo», es gratis, sin registro y con certificado. Es la hermana formativa de IA-Mable (esamable.es).
 
 Contacto: WhatsApp +34 639 924 211 · https://academiamable.es
 
 ## Páginas
-- [AcademiAmable · Aprende a usar la IA, a tu manera. Curso gratis](https://academiamable.es/): Academia online de Euexia Rural: curso gratis de inteligencia artificial desde cero, píldoras y talleres. Todo en versión Fácil, con audio y a tu ritmo.
+- [AcademiAmable · Aprende, a tu manera: IA, tecnología y autismo](https://academiamable.es/): Academia online de Euexia Rural: píldoras, laboratorios, cursos y talleres sobre inteligencia artificial, tecnología centrada en la persona y autismo. Con versión Fácil y a tu ritmo.
 - [Curso de IA gratis desde cero, en versión Fácil | AcademiAmable](https://academiamable.es/cursos/iniciacion-ia/): Curso gratis de inteligencia artificial para empezar desde cero: qué es, tipos, ChatGPT y otras, cómo pedirle bien y usarla con cabeza. Versión Fácil y certificado.
 - [Formación: píldoras, laboratorios, cursos y talleres | AcademiAmable](https://academiamable.es/formacion/): Catálogo de AcademiAmable: píldoras, laboratorios, cursos, talleres y formación a medida sobre inteligencia artificial, tecnología centrada en la persona y autismo, en versión Fácil.
 - [Píldoras formativas | AcademiAmable](https://academiamable.es/formacion/pildoras/): Píldoras formativas de AcademiAmable: Formaciones breves, de 10 a 20 minutos, con un único objetivo concreto. Un vídeo corto, una práctica rápida y un repaso:
