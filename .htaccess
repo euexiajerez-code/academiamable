@@ -1,4 +1,6 @@
 # academiamable.es en el alojamiento web de OVH (Apache).
+# No listar el contenido de las carpetas (fonts, img…).
+Options -Indexes
 RewriteEngine On
 
 # Siempre por https y sin www. academiamable.com redirige a academiamable.es.
