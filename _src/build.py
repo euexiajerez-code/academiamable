@@ -13,17 +13,17 @@ RAIZ = os.path.dirname(SRC)
 sys.path.insert(0, os.path.join(SRC, 'contenido'))
 from curso_ia import CURSO          # noqa: E402
 import ilustraciones                 # noqa: E402
-from leccion_1_1 import LECCION as L11  # noqa: E402
-from leccion_1_2 import LECCION as L12  # noqa: E402
-from leccion_1_3 import LECCION as L13  # noqa: E402
-from leccion_2_1 import LECCION as L21  # noqa: E402
-from leccion_2_2 import LECCION as L22  # noqa: E402
-from leccion_2_3 import LECCION as L23  # noqa: E402
-from leccion_2_4 import LECCION as L24  # noqa: E402
+import glob as _glob, importlib as _imp  # noqa: E402
+# Todas las lecciones de contenido/leccion_M_L.py se cargan solas, en orden de módulo y lección.
+_LEC_MODS = sorted((tuple(int(x) for x in os.path.basename(f)[8:-3].split('_')), os.path.basename(f)[:-3])
+                   for f in _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'contenido', 'leccion_*_*.py')))
+_LEC_LIST = [_imp.import_module(n).LECCION for _, n in _LEC_MODS]
 from repaso import REPASO, CALENTAMIENTO  # noqa: E402
+for _f in sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'contenido', 'repaso_m*.py'))):
+    REPASO.update(_imp.import_module(os.path.basename(_f)[:-3]).REPASO)
 from reglas_prompts import REGLAS    # noqa: E402
 
-LECCIONES = {L['id']: L for L in (L11, L12, L13, L21, L22, L23, L24)}
+LECCIONES = {L['id']: L for L in _LEC_LIST}
 DOM = 'https://academiamable.es'
 WA = '34639924211'                  # Provisional: el WhatsApp de IA-Mable (pendiente de decidir)
 WA_TXT = '+34 639 924 211'
@@ -332,6 +332,9 @@ ORG = {'@context': 'https://schema.org', '@type': 'EducationalOrganization', 'na
        'contactPoint': {'@type': 'ContactPoint', 'telephone': '+' + WA, 'contactType': 'customer support', 'availableLanguage': 'es'}}
 
 C = CURSO
+# Una lección está publicada si existe su archivo contenido/leccion_M_L.py.
+for _m in C['modulos']:
+    _m['lecciones'] = [(l[0], l[1], l[0] in LECCIONES) for l in _m['lecciones']]
 CURL = f'/cursos/{C["slug"]}/'
 
 
