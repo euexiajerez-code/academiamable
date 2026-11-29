@@ -1,3 +1,6 @@
 _src/__pycache__/
 *.pyc
 .DS_Store
+
+# Certificados emitidos (solo viven en el servidor)
+certificado/datos/*.jsonl

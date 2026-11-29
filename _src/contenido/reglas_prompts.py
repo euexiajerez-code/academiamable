@@ -26,7 +26,7 @@ INGREDIENTES = [
      'd': 'La tarea, con un verbo claro: escribe, resume, haz, explica…',
      'df': 'Di qué quieres que haga.',
      're': [
-         r'\b(escribe|escribeme|escribenos|redacta|redactame|resume|resumeme|resumelo|haz|hazme|hazlo|crea|creame|explica|explicame|explicalo|traduce|traduceme|dame|danos|prepara|preparame|propon|proponme|sugiere|sugiereme|ayudame|corrige|corrigeme|revisa|revisame|mejora|mejorame|organiza|organizame|inventa|inventame|genera|dime|enumera|compara|calcula|disena|disename|cuentame|ordena|convierte|transforma|adapta|adaptame|reescribe|busca|buscame|elabora|planifica|recomiendame|recomienda|piensa|escoge|elige|pon|ponme|anade|quita|acorta|alarga|simplifica)\b',
+         r'\b(escribe|escribeme|escribenos|redacta|redactame|resume|resumeme|resumelo|haz|hazme|hazlo|crea|creame|explica|explicame|explicalo|traduce|traduceme|dame|danos|prepara|preparame|propon|proponme|sugiere|sugiereme|ayudame|corrige|corrigeme|revisa|revisame|mejora|mejorame|organiza|organizame|inventa|inventame|genera|dime|enumera|compara|calcula|disena|disename|cuentame|ordena|convierte|transforma|adapta|adaptame|reescribe|busca|buscame|elabora|planifica|recomiendame|recomienda|piensa|escoge|elige|pon|ponme|anade|quita|acorta|alarga|simplifica|contesta|contestame|contestale|responde|respondeme|respondele)\b',
          r'\b(quiero|queremos|necesito|necesitamos) (que|un|una|unos|unas|el|la|saber|hacer|escribir|preparar|ideas)\b',
          r'\bme (gustaria|puedes|podrias|haces|harias)\b',
          r'\b(puedes|podrias) (escribir|hacer|ayudar|explicar|resumir|preparar|crear|traducir|darme|decirme)\b',

@@ -357,6 +357,12 @@ CATALOGO = [
      'nota': ('Ya están abiertos los módulos 1 y 2. El resto llega poco a poco.' if _modulos_abiertos(C) == 2 else
               f'Ya están abiertos los módulos del 1 al {_modulos_abiertos(C)}. El resto llega poco a poco.' if 2 < _modulos_abiertos(C) < 6 else ''),
      'cta': ('Empezar gratis', CURL)},
+    {'tipo': 'Curso', 'titulo': 'Crear con IA', 'tono': 'm5', 'foto': 'modulo-3', 'ilu': 'modulo-3',
+     'estado': 'Próximamente', 'estado_cls': 'pronto',
+     'desc': 'El siguiente paso: imágenes, carteles, voz, vídeos cortos y contenido para redes con IA, sin saber diseño. Con vídeos tutoriales y laboratorios.',
+     'facil': 'Aprende a hacer imágenes, carteles y vídeos con IA.',
+     'pills': ['49 €', '6 módulos', 'Versión Fácil', 'Con certificado'],
+     'nota': '', 'cta': ('Avísame', wa_link('Hola, quiero que me aviséis cuando salga el curso Crear con IA de AcademiAmable.'))},
     {'tipo': 'Píldoras', 'titulo': 'Píldoras cortas', 'tono': 'm4', 'foto': 'modulo-4', 'ilu': 'modulo-4',
      'estado': 'Próximamente', 'estado_cls': 'pronto',
      'desc': 'Vídeos y tareas cortas para aprender una sola cosa y aplicarla ya: hacer un cartel con IA, resumir un documento largo…',
@@ -468,7 +474,7 @@ def portada():
    '<p>Aquí no solo ves vídeos. Aprendes probando y jugando. Está pensado para que lo entienda todo el mundo.</p>')}
 </div>
 <ul class="met-sellos" role="list">
-<li><b class="met-num">{N_LABS}</b><span>laboratorios para tocar y probar en las {N_LECC} primeras lecciones</span></li>
+<li><b class="met-num">{N_LABS}</b><span>laboratorios para tocar y probar en las {N_LECC} lecciones del curso gratis</span></li>
 <li><b class="met-num">2</b><span>versiones de cada texto: normal y Fácil, validada por personas con discapacidad</span></li>
 <li><b class="met-num">7</b><span>principios con base científica, de Montessori (1907) a Roediger y Karpicke (2006)</span></li>
 </ul>
@@ -859,7 +865,7 @@ def mi_aprendizaje():
 <ul class="dominios">{dominios}</ul>
 <p id="mejor-prompt" class="aviso" hidden></p>
 <h2>Insignias</h2><div class="rej">{insignias}</div>
-<h2>Certificado</h2><p>Cuando termines los 6 módulos, aquí podrás descargar tu certificado en PDF con tu nombre y un código para comprobarlo.</p>
+<h2>Certificado</h2><p>Cuando termines todas las lecciones, consigue tu certificado en PDF con tu nombre y un código para comprobarlo.</p><p><a class="btn lin peq" href="/certificado/">Ir a mi certificado</a></p>
 <h2>Seguir en otro dispositivo</h2>
 <p>Copia tu código y pégalo en el otro móvil u ordenador, en esta misma página.</p>
 <p><label for="codigo"><b>Tu código</b></label><br><textarea id="codigo" rows="3"></textarea></p>
@@ -918,6 +924,7 @@ def legal():
     priv = f'''<div class="c estrecho"><h1>Política de privacidad</h1>
 <p><b>Responsable:</b> {ENTIDAD['nombre']} (CIF {ENTIDAD['cif']}), {ENTIDAD['dir']}. Contacto: {ENTIDAD['correo']}.</p>
 <h2>Qué datos tratamos</h2><p>Para hacer los cursos <b>no necesitas registrarte</b>. Tu progreso, tus respuestas y tus preferencias de «A tu manera» se guardan solo en tu navegador (almacenamiento local) y no nos llegan.</p>
+<p>Si pides el <b>certificado</b> de un curso, guardamos en nuestro servidor el nombre que escribes, la fecha y el código del certificado, solo para que cualquiera pueda comprobar que es auténtico con ese código. La base legal es tu petición. Lo guardamos mientras el certificado sea válido o hasta que nos pidas borrarlo.</p>
 <p>Si nos escribes por WhatsApp o por correo, tratamos tu nombre, tu teléfono o correo y lo que nos cuentes, solo para contestarte o avisarte de talleres. La base legal es tu consentimiento al escribirnos. Lo guardamos mientras haga falta para atenderte o hasta que nos pidas borrarlo.</p>
 <h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {ENTIDAD['correo']}. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
 <h2>Servicios de terceros</h2><p>La web se aloja en OVHcloud, en la Unión Europea. No usamos herramientas de publicidad ni de seguimiento.</p></div>'''
@@ -927,6 +934,55 @@ def legal():
 <p>Usa el almacenamiento local de tu navegador solo para cosas que tú eliges: tus preferencias de «A tu manera» (aa-prefs) y tu progreso en los cursos (aa-progreso). También guarda en caché las páginas que visitas para que funcionen sin conexión. Son técnicas, necesarias para el servicio que pides, y no necesitan consentimiento.</p>
 <p>Puedes borrarlas cuando quieras desde la configuración de tu navegador. Si lo haces, perderás tu progreso salvo que hayas copiado tu código en «Mi aprendizaje».</p></div>'''
     pagina('cookies', 'Política de cookies | AcademiAmable', 'AcademiAmable no usa cookies de seguimiento: solo almacenamiento local técnico para tu progreso.', cook, prioridad='0.2')
+
+
+# ---------- Certificado ----------
+def certificado():
+    ids = ','.join(l[0] for m in C['modulos'] for l in m['lecciones'])
+    cuerpo = f"""
+<div class="pag-cab"><div class="c"><p class="migas"><a href="/">Inicio</a> › Certificado</p>
+<h1>Tu certificado</h1>
+{B('<p>Cuando termines todas las lecciones de «IA sin miedo», escribe tu nombre y te damos tu certificado. Lo guardas en PDF o lo imprimes. Lleva un código para que cualquiera pueda comprobar que es de verdad.</p>',
+   '<p>Termina todas las lecciones. Escribe tu nombre. Te damos tu certificado.</p>')}
+</div></div>
+<div class="c estrecho">
+<section id="cert-app" data-curso="{C['slug']}" data-ids="{ids}" aria-live="polite">
+<div data-cert-falta hidden><p class="aviso"><b>Aún no has terminado el curso.</b> Llevas <span data-cert-hechas>0</span> de <span data-cert-total>0</span> lecciones. Cada lección cuenta cuando pulsas «He terminado» al final.</p>
+<p><a class="btn" href="{CURL}">Seguir con el curso</a></p>
+<p class="nota">Si hiciste el curso en otro móvil u ordenador, copia tu código en «<a href="/mi-aprendizaje/">Mi aprendizaje</a>» y cárgalo aquí.</p></div>
+<form data-cert-form hidden>
+<p class="aviso ok"><b>¡Enhorabuena! Has terminado «{e(C['titulo'])}».</b></p>
+<p><label for="cert-nombre"><b>Tu nombre y apellidos</b>, como quieres que salgan en el certificado</label><br>
+<input id="cert-nombre" name="nombre" autocomplete="name" maxlength="80" required style="width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--k)"></p>
+<p class="nota">Guardamos tu nombre, la fecha y el código solo para que se pueda comprobar el certificado. Más información en la <a href="/privacidad/">política de privacidad</a>.</p>
+<button class="btn" type="submit">Crear mi certificado</button> <span data-cert-msg role="status"></span>
+</form>
+<div data-cert-ver hidden>
+<article class="cert" id="cert">
+<div class="cert-marca"><img src="/img/logo.svg" alt="" width="64" height="64"> <span>Academi<b>Amable</b></span></div>
+<p class="cert-k">Certificado de aprovechamiento</p>
+<p class="cert-a">Se certifica que</p>
+<p class="cert-nombre" data-c-nombre></p>
+<p class="cert-a">ha completado el curso</p>
+<p class="cert-curso">«<span data-c-curso></span>»</p>
+<p class="cert-a">Curso en línea de iniciación a la inteligencia artificial, de <span data-c-horas></span> horas, en 6 módulos, con versión en lectura fácil.</p>
+<div class="cert-pie"><div><p class="cert-f">Fecha</p><p data-c-fecha></p></div>
+<div><p class="cert-f">Código de comprobación</p><p class="cert-cod" data-c-codigo></p><p class="cert-url">academiamable.es/certificado/?c=<span data-c-codigo></span></p></div>
+<div><p class="cert-f">Expide</p><p>{ENTIDAD['nombre']}<br>Registro de Asociaciones n.º 7076</p></div></div>
+</article>
+<div class="acc no-imp"><button class="btn" type="button" data-cert-imprimir>Guardar en PDF o imprimir</button></div>
+<p class="nota no-imp">En la ventana de imprimir, elige «Guardar como PDF».</p>
+</div>
+</section>
+<section class="no-imp" aria-labelledby="comp-t"><h2 id="comp-t">Comprobar un certificado</h2>
+{B('<p>¿Te han enseñado un certificado de AcademiAmable? Escribe su código y te decimos si es de verdad y a nombre de quién está.</p>', '<p>Escribe el código del certificado. Te decimos si es de verdad.</p>')}
+<form data-comp-form><p><label for="comp-c"><b>Código</b> (por ejemplo, AA-7K2M-Q9PX)</label><br>
+<input id="comp-c" name="c" autocapitalize="characters" maxlength="12" style="font:inherit;padding:12px;border-radius:12px;border:2px solid var(--k)"></p>
+<button class="btn lin" type="submit">Comprobar</button></form>
+<p data-comp-res role="status" aria-live="polite" class="comp-res"></p></section>
+</div>"""
+    pagina('certificado', 'Certificado del curso de IA | AcademiAmable',
+           'Consigue tu certificado del curso gratis «IA sin miedo» de AcademiAmable o comprueba si un certificado es auténtico.', cuerpo, prioridad='0.4')
 
 
 def error404():
@@ -984,5 +1040,5 @@ if __name__ == '__main__':
     for Lc in LECCIONES.values():
         leccion(Lc)
     laboratorio(); metodo()
-    mapa(); mi_aprendizaje(); talleres(); entidades(); legal(); error404(); tecnicos()
+    mapa(); mi_aprendizaje(); talleres(); entidades(); legal(); certificado(); error404(); tecnicos()
     print(f'{len(PAGINAS)} páginas indexables generadas.')

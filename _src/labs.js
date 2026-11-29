@@ -484,7 +484,7 @@
         return;
       }
       var m = entrenar(datos()), acierta = 0; res.innerHTML = '';
-      if (alReves) res.appendChild(h('p', { class: 'em-aviso' }, [ico('aviso'), F() ? 'La has enseñado al revés.' : 'Le has enseñado al revés: lo que es estafa, como normal, y al contrario.']));
+      if (alReves) res.appendChild(h('p', { class: 'em-aviso' }, [ico('aviso'), F() ? 'La has enseñado al revés.' : 'Le has enseñado al revés: lo que es «' + tx(clases[0]).toLowerCase() + '», como «' + tx(clases[1]).toLowerCase() + '», y al contrario.']));
       res.appendChild(h('p', { class: 'lab-paso' }, [h('b', { text: '3. Mensajes nuevos que nunca ha visto' })]));
       var ul = h('ul', { class: 'em-preds' });
       pruebas.forEach(function (pq) {
@@ -758,7 +758,7 @@
       var k = sitios.filter(function (s) { return hechos.indexOf(s.id) >= 0; }).length;
       an.poner(Math.min(100, Math.round(100 * k / meta5))); an.querySelector('.ev-num b').textContent = k;
       ul.querySelectorAll('.dt-sitio').forEach(function (li, i) { li.classList.toggle('on', hechos.indexOf(sitios[i].id) >= 0); });
-      txt.textContent = k >= meta5 ? (F() ? '¡Ya tienes ' + k + ' sitios! Tarea hecha.' : '¡' + k + ' sitios! Tarea del módulo 1 hecha: ya sabes dónde te acompaña la IA.') : (F() ? 'Llevas ' + k + '. Busca ' + meta5 + '.' : 'Llevas ' + k + ' de ' + meta5 + '. Marca los que encuentres en tu móvil.');
+      txt.textContent = k >= meta5 ? (F() ? '¡Ya tienes ' + k + ' sitios! Tarea hecha.' : '¡' + k + ' sitios! Tarea hecha: ya sabes dónde te acompaña la IA.') : (F() ? 'Llevas ' + k + '. Busca ' + meta5 + '.' : 'Llevas ' + k + ' de ' + meta5 + '. Marca los que encuentres en tu móvil.');
       if (cambio) { P.labs[c.id] = Math.min(1, k / meta5); AA.guardar(); }
     }
     pintar(false);

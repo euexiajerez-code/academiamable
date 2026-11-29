@@ -264,3 +264,59 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
 })();
+
+/* Certificado: emitir (si el curso está terminado) y comprobar */
+(function () {
+  var app = document.getElementById('cert-app');
+  var api = '/certificado/api.php';
+  function poner(d) {
+    document.querySelectorAll('[data-c-nombre]').forEach(function (x) { x.textContent = d.nombre; });
+    document.querySelectorAll('[data-c-curso]').forEach(function (x) { x.textContent = d.curso; });
+    document.querySelectorAll('[data-c-horas]').forEach(function (x) { x.textContent = d.horas; });
+    document.querySelectorAll('[data-c-codigo]').forEach(function (x) { x.textContent = d.codigo; });
+    var f = new Date(d.fecha + 'T12:00:00');
+    document.querySelectorAll('[data-c-fecha]').forEach(function (x) { x.textContent = f.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); });
+  }
+  if (app && window.AA) {
+    var prog = window.AA.prog, ids = app.dataset.ids.split(','), curso = app.dataset.curso;
+    var hechas = ids.filter(function (i) { return prog.lecciones[i]; }).length;
+    prog.meta.cert = prog.meta.cert || {};
+    var cert = prog.meta.cert[curso];
+    var q = function (s) { return app.querySelector(s); };
+    if (cert) { poner(cert); q('[data-cert-ver]').hidden = false; }
+    else if (hechas < ids.length) {
+      q('[data-cert-hechas]').textContent = hechas; q('[data-cert-total]').textContent = ids.length; q('[data-cert-falta]').hidden = false;
+    } else {
+      var form = q('[data-cert-form]'); form.hidden = false;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var msg = q('[data-cert-msg]'), bt = form.querySelector('button'); bt.disabled = true; msg.textContent = 'Creando…';
+        fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nombre: form.nombre.value, curso: curso }) })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d.ok) { msg.textContent = d.error || 'No se ha podido crear.'; bt.disabled = false; return; }
+            prog.meta.cert[curso] = d; window.AA.guardar(); poner(d); form.hidden = true; q('[data-cert-ver]').hidden = false;
+            document.getElementById('cert').scrollIntoView({ behavior: 'smooth' });
+          })
+          .catch(function () { msg.textContent = 'No hay conexión. Inténtalo otra vez.'; bt.disabled = false; });
+      });
+    }
+    var imp = q('[data-cert-imprimir]'); if (imp) imp.addEventListener('click', function () { window.print(); });
+  }
+  var cf = document.querySelector('[data-comp-form]');
+  if (cf) {
+    var res = document.querySelector('[data-comp-res]');
+    var comprobar = function (c) {
+      res.textContent = 'Comprobando…';
+      fetch(api + '?c=' + encodeURIComponent(c.trim().toUpperCase()))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          res.textContent = d.ok ? '✓ Certificado auténtico: «' + d.curso + '», a nombre de ' + d.nombre + ', expedido el ' + new Date(d.fecha + 'T12:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) + '.' : '✗ ' + (d.error || 'No encontrado.');
+          res.className = 'comp-res ' + (d.ok ? 'si' : 'no');
+        }).catch(function () { res.textContent = 'No hay conexión. Inténtalo otra vez.'; });
+    };
+    cf.addEventListener('submit', function (e) { e.preventDefault(); comprobar(cf.c.value); });
+    var pc = new URLSearchParams(location.search).get('c');
+    if (pc) { cf.c.value = pc; comprobar(pc); }
+  }
+})();

@@ -757,7 +757,7 @@ q{quotes:"«" "»" "“" "”"}
 /* ====== Catálogo: tarjetas de cursos y formatos ====== */
 .cat-sec{background:linear-gradient(180deg,var(--g) 0,var(--w) 100%)}
 .cat-sec h2{margin-top:.2em}
-.cat-rej{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:24px}
+.cat-rej{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:24px}
 .cat-rej>li{max-width:none}
 .cat article{position:relative;height:100%;display:flex;flex-direction:column;background:var(--mp);border:2px solid var(--k);border-radius:var(--rad);overflow:hidden;box-shadow:0 6px 0 var(--k);transition:transform .15s,box-shadow .15s}
 .cat article:hover,.cat article:focus-within{transform:translateY(-4px);box-shadow:0 10px 0 var(--k)}
@@ -823,3 +823,26 @@ q{quotes:"«" "»" "“" "”"}
 .metodo-sec a:not(.btn){color:var(--y)}
 @media (max-width:640px){.met-fila{grid-template-columns:1fr}.met-tit{display:none}.met-no{border-top:1px solid #333}.met-si{border-top:0!important}}
 .is-contraste .metodo-sec{background:#000}
+/* ====== Certificado ====== */
+.cert{margin:24px 0;border:3px solid var(--k);border-radius:var(--rad);padding:40px clamp(20px,5vw,56px);background:linear-gradient(135deg,#fff 0,#fff 60%,var(--amar) 100%);text-align:center;box-shadow:0 8px 0 var(--k);position:relative}
+.cert::after{content:"";position:absolute;inset:10px;border:2px solid var(--y);border-radius:calc(var(--rad) - 8px);pointer-events:none}
+.cert p{max-width:none;margin:0 auto .4em}
+.cert-marca{display:flex;align-items:center;justify-content:center;gap:10px;font:800 1.4rem Montserrat,sans-serif}
+.cert-marca b{color:var(--t2)}
+.cert-k{font:800 1.05rem Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--t2);margin-top:14px!important}
+.cert-a{color:var(--m)}
+.cert-nombre{font:900 clamp(1.8rem,4.5vw,2.8rem)/1.15 Montserrat,sans-serif;margin:.3em auto!important;border-bottom:3px solid var(--y);display:inline-block;padding:0 .3em}
+.cert-curso{font:800 1.5rem Montserrat,sans-serif}
+.cert-pie{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px;text-align:left;font-size:.92rem}
+.cert-f{font:800 .78rem Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--m)}
+.cert-cod{font:800 1.15rem Montserrat,sans-serif;letter-spacing:.06em}
+.cert-url{font-size:.78rem;color:var(--m);word-break:break-all}
+.aviso.ok{background:#E7F4DE;border-color:#A6D38A}
+.comp-res{font-weight:700;padding:10px 0}.comp-res.si{color:#1F6B2E}.comp-res.no{color:#A3000D}
+@media (max-width:640px){.cert-pie{grid-template-columns:1fr}}
+@media print{
+body *{visibility:hidden}
+.cert,.cert *{visibility:visible}
+.cert{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none}
+.wa-zona,.cab,.pie-web{display:none!important}
+}
