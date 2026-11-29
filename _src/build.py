@@ -333,6 +333,66 @@ ORG = {'@context': 'https://schema.org', '@type': 'EducationalOrganization', 'na
 
 C = CURSO
 CURL = f'/cursos/{C["slug"]}/'
+
+
+# ---------- Catálogo de la Academia (lo primero que se ve en la portada y en /cursos/) ----------
+# Para añadir un curso nuevo, añade una entrada a esta lista. tono: m1..m6 (colores de la marca).
+def _modulos_abiertos(curso):
+    return sum(1 for m in curso['modulos'] if all(pub for _, _, pub in m['lecciones']))
+
+
+def wa_link(msg):
+    return f'https://wa.me/{WA}?text=' + msg.replace(' ', '%20')
+
+
+CATALOGO = [
+    {'tipo': 'Curso', 'titulo': C['titulo'], 'tono': 'm1', 'foto': 'modulo-1', 'ilu': 'modulo-1',
+     'estado': 'Disponible', 'estado_cls': 'si',
+     'desc': 'Qué es la inteligencia artificial, cómo usarla bien y para qué te sirve. Desde cero.',
+     'facil': 'Aprende qué es la inteligencia artificial. Empieza desde cero.',
+     'pills': ['Gratis', f'{C["horas"]} horas', '6 módulos', 'Versión Fácil'],
+     'nota': ('Ya están abiertos los módulos 1 y 2. El resto llega poco a poco.' if _modulos_abiertos(C) == 2 else
+              f'Ya están abiertos los módulos del 1 al {_modulos_abiertos(C)}. El resto llega poco a poco.' if 2 < _modulos_abiertos(C) < 6 else ''),
+     'cta': ('Empezar gratis', CURL)},
+    {'tipo': 'Píldoras', 'titulo': 'Píldoras cortas', 'tono': 'm4', 'foto': 'modulo-4', 'ilu': 'modulo-4',
+     'estado': 'Próximamente', 'estado_cls': 'pronto',
+     'desc': 'Vídeos y tareas cortas para aprender una sola cosa y aplicarla ya: hacer un cartel con IA, resumir un documento largo…',
+     'facil': 'Vídeos cortos. Aprendes una cosa en poco tiempo.',
+     'pills': ['10 a 20 minutos', 'Un objetivo'],
+     'nota': '', 'cta': ('Avísame', wa_link('Hola, quiero que me aviséis cuando salgan las píldoras de AcademiAmable.'))},
+    {'tipo': 'Talleres', 'titulo': 'Talleres en directo', 'tono': 'm3', 'foto': 'publico-entidades', 'ilu': 'publico-entidades',
+     'estado': 'Próximamente', 'estado_cls': 'pronto',
+     'desc': 'Sesiones de 1 a 2 horas en Jerez de los Caballeros y su comarca, u online. Grupos pequeños y mucha práctica.',
+     'facil': 'Clases en directo. En persona o por internet. Grupos pequeños.',
+     'pills': ['En persona u online', '1 a 2 horas'],
+     'nota': '', 'cta': ('Ver talleres', '/talleres/')},
+    {'tipo': 'Para equipos', 'titulo': 'Formación a medida', 'tono': 'm2', 'foto': 'modulo-6', 'ilu': 'modulo-6',
+     'estado': 'Disponible', 'estado_cls': 'si',
+     'desc': 'Para asociaciones, empresas, centros educativos y ayuntamientos: formación en IA sobre vuestro propio trabajo.',
+     'facil': 'Damos clases a tu equipo. Las adaptamos a vuestro trabajo.',
+     'pills': ['Para entidades', 'Precio especial ONG'],
+     'nota': '', 'cta': ('Pedir información', '/entidades/')},
+]
+
+
+def catalogo_tarjetas(h='h3'):
+    out = []
+    for c in CATALOGO:
+        foto = foto_o_ilu(c['foto'], ilu(c['ilu'], 320, 240, 'cat-img'), 'cat-img', alt='')
+        pills = ''.join(f'<span class="pill{" gratis" if p == "Gratis" else ""}">{e(p)}</span>' for p in c['pills'])
+        nota = f'<p class="cat-nota">{e(c["nota"])}</p>' if c['nota'] else ''
+        txt, url = c['cta']
+        ext = ' target="_blank" rel="noopener"' if url.startswith('http') else ''
+        out.append(
+            f'<li class="cat {c["tono"]}"><article>'
+            f'<div class="cat-foto">{foto}<span class="cat-tipo">{e(c["tipo"])}</span>'
+            f'<span class="cat-estado {c["estado_cls"]}">{e(c["estado"])}</span></div>'
+            f'<div class="cat-cuerpo"><{h}><a href="{url}"{ext}>{e(c["titulo"])}</a></{h}>'
+            f'<p class="cat-desc n-only">{e(c["desc"])}</p><p class="cat-desc f-only">{e(c["facil"])}</p>'
+            f'<p class="pills">{pills}</p>{nota}'
+            f'<a class="btn peq cat-btn" href="{url}"{ext} aria-hidden="true" tabindex="-1">{e(txt)}</a></div>'
+            f'</article></li>')
+    return '<ul class="cat-rej" role="list">' + ''.join(out) + '</ul>'
 TODAS = [(l[0], l[1], l[2], m) for m in C['modulos'] for l in m['lecciones']]
 N_LEC = len(TODAS)
 IDS_PUB = [l[0] for l in TODAS if l[2]]
@@ -344,11 +404,6 @@ def url_lec(lid):
 
 # ---------- Portada ----------
 def portada():
-    tiles = ''.join(
-        f'<li class="mod-tile m{m["n"]}">{marco_modulo(m["n"])}'
-        f'<div class="mod-txt"><p class="mod-n">{ilu(MOD_ICO[m["n"]], 160, 160, "mod-ico")}Módulo {m["n"]}</p><h3><a href="{CURL}#modulo-{m["n"]}">{e(m["titulo"])}</a></h3>'
-        f'<p class="preg">{e(m["pregunta"])}</p></div></li>' for m in C['modulos'])
-    portada_curso = ''.join(ilu(MOD_ICO[m['n']], 160, 160) for m in C['modulos'])
     manera = [('facil', 'Lectura fácil', 'Cada texto tiene su versión Fácil, escrita con frases cortas y validada por personas.'),
               ('oir', 'Escuchar', 'Cada parte se lee en voz alta con un toque.'),
               ('grande', 'Letra grande y alto contraste', 'Más tamaño, más espacio y colores más fuertes.'),
@@ -368,7 +423,7 @@ def portada():
     publico_html = ''.join(f'<div class="tar fig"><div class="marco">{foto_o_ilu(f, ilu(ilu_pub.get(f, f), 240, 180, "fig-img"), "fig-img")}</div><div class="fig-txt"><h3>{t}</h3><p>{d}</p></div></div>' for f, t, d in publico)
     hero_img = foto_o_ilu('portada', ilu('portada', 600, 560, 'hero-img', lazy=False), 'hero-img', hero=True)
     nota_ia = '<p class="nota-ia">Imágenes creadas con IA.</p>' if HAY_FOTOS else ''
-    hero_cls = 'hero con-foto' if ruta_foto('portada')[0] else 'hero'
+    hero_cls = 'hero con-foto compacto' if ruta_foto('portada')[0] else 'hero compacto'
     cuerpo = f'''
 <section class="{hero_cls}"><div class="c">
 <div class="hero-txt">
@@ -376,25 +431,17 @@ def portada():
 <h1>Aprende a usar la inteligencia artificial, a tu manera</h1>
 {B('<p class="ent">Cursos cortos, píldoras y talleres para entender la tecnología y sacarle partido en tu trabajo, en casa y en tu pueblo. Todo se puede leer, ver u oír, y todo tiene versión Fácil.</p>',
    '<p class="ent">Aquí aprendes a usar la tecnología. Puedes leer, ver vídeos o escuchar. Todo está también en lectura fácil.</p>')}
-<div class="acc"><a class="btn" href="{CURL}">Empezar el curso gratis</a><button class="btn lin" type="button" data-abre-panel aria-haspopup="dialog">{ICO_ATM}Aprender a tu manera</button></div>
+<div class="acc"><a class="btn" href="#cursos">Ver los cursos</a><button class="btn lin" type="button" data-abre-panel aria-haspopup="dialog">{ICO_ATM}Aprender a tu manera</button></div>
 </div>
 <div class="hero-arte">{hero_img}</div>
 </div></section>
 
-<section class="sec"><div class="c">
-<article class="producto">
-<div class="producto-portada" aria-hidden="true"><div class="emb-rej">{portada_curso}</div><p class="producto-titulo">{e(C['titulo'])}</p><p class="producto-sub">Curso gratis desde cero</p></div>
-<div class="producto-txt">
-<span class="etq">Curso gratis</span>
-<h2>{e(C['titulo'])}: {e(C['subtitulo'].lower())}</h2>
-<p class="pills"><span class="pill gratis">Gratis</span> <span class="pill">{C['horas']} horas</span> <span class="pill">6 módulos</span> <span class="pill">Con certificado</span></p>
-{B(f'<p>Unas {C["horas"]} horas en 6 módulos, desde cero. Vídeos de 2 a 4 minutos, infografías, tareas con casos de tu vida y certificado al terminar. Sin registro.</p>',
-   '<p>Un curso gratis para empezar desde cero. Tiene 6 partes. Al final te dan un certificado.</p>')}
-<div class="acc"><a class="btn" href="{CURL}">Ver el curso</a></div>
-</div>
-</article>
-<h2 class="sub-h">Los 6 módulos del curso</h2>
-<ol class="mod-tiles">{tiles}</ol>
+<section class="sec cat-sec" id="cursos" aria-labelledby="cursos-t"><div class="c">
+<span class="etq">Nuestra formación</span>
+<h2 id="cursos-t">Elige por dónde empezar</h2>
+{B('<p>Cursos, píldoras, talleres y formación para equipos. Todo con versión Fácil y para hacerlo a tu ritmo.</p>',
+   '<p>Aquí tienes todo lo que puedes aprender. Elige uno.</p>')}
+{catalogo_tarjetas()}
 </div></section>
 
 <section class="sec banda menta"><div class="c">
@@ -430,13 +477,6 @@ def portada():
 </div></section>
 
 <section class="sec"><div class="c">
-<span class="etq">Formatos</span>
-<h2>Cursos, píldoras y talleres</h2>
-<div class="rej formatos">
-<div class="tar fmt"><span><span class="pill gratis">Gratis</span></span><h3>Cursos</h3><p>Varias semanas, con certificado. El primero, «IA sin miedo», es gratis.</p><div class="pie"><a href="/cursos/">Ver cursos</a></div></div>
-<div class="tar fmt"><span><span class="pill pronto">Próximamente</span></span><h3>Píldoras</h3><p>De 10 a 20 minutos, un solo objetivo: aprender una cosa concreta y aplicarla ya.</p></div>
-<div class="tar fmt"><span><span class="pill pronto">Próximamente</span></span><h3>Talleres</h3><p>En directo, en persona u online, con fecha. <a href="/talleres/">Avísame</a>.</p></div>
-</div>
 <p class="aviso hermana">AcademiAmable es la hermana de <a href="https://esamable.es">IA-Mable</a>, las apps sencillas y accesibles para negocios de la Asociación Euexia Rural. IA-Mable hace las apps; AcademiAmable te enseña a usarlas.</p>
 </div></section>
 '''
@@ -450,20 +490,11 @@ def portada():
 def catalogo():
     cuerpo = f'''
 <div class="pag-cab"><div class="c"><p class="migas"><a href="/">Inicio</a> › Cursos</p>
-<h1>Cursos, píldoras y talleres</h1>
-{B('<p>Empieza por el curso gratis de IA. Iremos sumando píldoras cortas y talleres con fecha.</p>', '<p>Empieza por el curso gratis. Pronto habrá más cursos.</p>')}
+<h1>Nuestra formación</h1>
+{B('<p>Cursos, píldoras, talleres y formación para equipos. Elige por dónde empezar: todo tiene versión Fácil.</p>', '<p>Aquí tienes todo lo que puedes aprender. Elige uno.</p>')}
 </div></div>
-<div class="c">
-<h2>Cursos</h2>
-<div class="rej">
-<article class="tar curso-tar"><div class="emb-rej" aria-hidden="true">{''.join(ilu(MOD_ICO[n], 160, 160) for n in range(1, 7))}</div><span><span class="pill gratis">Gratis</span> <span class="pill">{C['horas']} horas</span> <span class="pill">{C['nivel']}</span> <span class="pill">Con certificado</span></span>
-<h3><a href="{CURL}">{e(C['titulo'])}</a></h3><p>{e(C['subtitulo'])}.</p>
-<div class="pie"><a class="btn peq" href="{CURL}">Ver el curso</a></div></article>
-</div>
-<h2>Píldoras</h2>
-<p>Muy pronto: vídeos y tareas de 10 a 20 minutos para aprender una cosa concreta, como hacer un cartel con IA o resumir un documento largo.</p>
-<h2>Talleres</h2>
-<p>Sesiones en directo, en persona u online. <a href="/talleres/">Mira cómo apuntarte</a>.</p>
+<div class="c cat-pag">
+{catalogo_tarjetas('h2')}
 </div>'''
     pagina('cursos', 'Cursos de IA y tecnología en versión Fácil | AcademiAmable',
            'Catálogo de AcademiAmable: curso gratis de inteligencia artificial desde cero, píldoras de 10 a 20 minutos y talleres. Todo con versión Fácil.',
