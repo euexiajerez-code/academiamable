@@ -846,3 +846,69 @@ body *{visibility:hidden}
 .cert{position:absolute;left:0;top:0;width:100%;margin:0;box-shadow:none}
 .wa-zona,.cab,.pie-web{display:none!important}
 }
+/* ====== Academia: modalidades, áreas, fichas, módulos ====== */
+.cat-rej.mod4{grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr))}
+.areas-rej{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
+.areas-rej li{max-width:none}
+.areas-rej a{display:flex;flex-direction:column;gap:6px;height:100%;padding:18px 20px;border-radius:var(--rad);background:var(--mp);border:2px solid var(--k);border-left:12px solid var(--mc);color:var(--k);text-decoration:none}
+.areas-rej a:hover{background:var(--w)}
+.areas-rej b{font:800 1.15rem Montserrat,sans-serif}
+.areas-rej span{font-size:.95rem}
+.fz-rej{list-style:none;margin:20px 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:20px}
+.fz-rej>li{max-width:none}
+.fz article{position:relative;height:100%;display:flex;flex-direction:column;background:var(--w);border:2px solid var(--k);border-radius:var(--rad);overflow:hidden;box-shadow:0 5px 0 var(--k);transition:transform .15s}
+.fz article:hover,.fz article:focus-within{transform:translateY(-3px)}
+.fz article:focus-within{outline:4px solid var(--k);outline-offset:4px}
+.fz-cab{position:relative;background:var(--mc);padding:14px 16px 12px;border-bottom:2px solid var(--k);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fz-mod{padding:4px 12px;border-radius:99px;background:var(--w);border:2px solid var(--k);font:800 .8rem Montserrat,sans-serif}
+.fz-cab .cat-estado{position:static}
+.fz-area{width:100%;margin:2px 0 0;font:700 .85rem Montserrat,sans-serif;max-width:none}
+.fz-cuerpo{display:flex;flex-direction:column;gap:8px;flex:1;padding:16px 18px 20px;background:var(--mp)}
+.fz-cuerpo h2,.fz-cuerpo h3{margin:0;font-size:1.2rem}
+.fz-cuerpo h2 a,.fz-cuerpo h3 a{color:var(--k);text-decoration:none}
+.fz-cuerpo h2 a::after,.fz-cuerpo h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.fz-cuerpo h2 a:focus-visible,.fz-cuerpo h3 a:focus-visible{outline:none}
+.fz-cuerpo p{margin:0}
+.fz-cuerpo .pills{display:flex;flex-wrap:wrap;gap:6px}
+.fz-btn{margin-top:auto;align-self:flex-start}
+.area-sec{margin-top:24px;padding-top:8px;border-top:6px solid var(--mc)}
+.area-sec h2{margin-top:.6em}
+.mod-cab{background:var(--mp)}
+.otras-mod{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.otras-mod li{max-width:none}
+.video{margin:28px 0}
+.video video{width:100%;border-radius:var(--rad);border:2px solid var(--k);background:#000;aspect-ratio:16/9}
+.video figcaption{font-size:.85rem;color:var(--m);margin-top:6px}
+.form-aa input:not([type=checkbox]),.form-aa select,.form-aa textarea{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid var(--k);background:var(--w)}
+.form-aa .chk{display:flex;gap:10px;align-items:flex-start}
+.form-aa .chk input{width:22px;height:22px;margin-top:3px;flex:none}
+.form-msg{font-weight:700;margin-left:10px}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pasos-am{padding-left:1.3em}.pasos-am li{margin-bottom:.5em}
+/* Curso: tarjetas de módulo y página de módulo */
+.mt-rej{list-style:none;margin:20px 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+.mt-rej>li{max-width:none}
+.mt article{position:relative;height:100%;display:flex;flex-direction:column;background:var(--mp);border:2px solid var(--k);border-radius:var(--rad);overflow:hidden;box-shadow:0 6px 0 var(--k);transition:transform .15s}
+.mt article:hover,.mt article:focus-within{transform:translateY(-3px)}
+.mt article:focus-within{outline:4px solid var(--k);outline-offset:4px}
+.mt-marco{aspect-ratio:16/9;overflow:hidden;border-bottom:2px solid var(--k);background:var(--mc)}
+.mt-marco img,.mt-marco svg{width:100%;height:100%;object-fit:cover;display:block}
+.mt-cuerpo{display:flex;flex-direction:column;gap:8px;flex:1;padding:18px 20px 22px}
+.mt-n{margin:0;font:800 .85rem Montserrat,sans-serif;color:var(--m)}
+.mt-cuerpo h3{margin:0;font-size:1.3rem}
+.mt-cuerpo h3 a{color:var(--k);text-decoration:none}
+.mt-cuerpo h3 a::after{content:"";position:absolute;inset:0;z-index:1}
+.mt-cuerpo h3 a:focus-visible{outline:none}
+.mt-cuerpo .preg{margin:0}
+.mt-prog{margin:4px 0 0;font-size:.9rem;font-weight:700}
+.mt-btn{margin-top:auto;align-self:flex-start}
+.lt-lista{list-style:none;padding:0;margin:16px 0 24px;display:flex;flex-direction:column;gap:10px}
+.lt{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;padding:14px 16px;border:2px solid var(--k);border-radius:var(--rad-s);background:var(--w);max-width:none}
+.lt-n{font:800 .95rem Montserrat,sans-serif;color:var(--m)}
+.lt-t{font-weight:700}
+.lt-t a{color:var(--k)}
+.lt-m{font-size:.85rem;color:var(--m)}
+.mod-nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:28px 0}
+@media (max-width:520px){.lt{grid-template-columns:auto 1fr}.lt-n{display:none}.lt-m{grid-column:2}}
+.cat-para{margin:0;font:800 .92rem Montserrat,sans-serif;color:var(--k)}
+.cat-sec .sub-h{margin-top:56px}

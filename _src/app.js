@@ -320,3 +320,31 @@
     if (pc) { cf.c.value = pc; comprobar(pc); }
   }
 })();
+
+/* Formularios de contacto y de formación a medida */
+document.querySelectorAll('[data-form-contacto]').forEach(function (f) {
+  var q = new URLSearchParams(location.search), sel = f.querySelector('[data-motivo]'), mot = f.querySelector('[name=motivo]');
+  if (sel) {
+    if (q.get('motivo')) sel.value = q.get('motivo');
+    mot.value = sel.value;
+    sel.addEventListener('change', function () { mot.value = sel.value; });
+  }
+  var tema = f.querySelector('[name=tema]');
+  if (tema && q.get('tema') && tema.tagName === 'INPUT') tema.value = q.get('tema');
+  f.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var msg = f.querySelector('.form-msg'), bt = f.querySelector('button[type=submit]');
+    if (!f.nombre.value.trim() || !f.contacto.value.trim()) { msg.textContent = 'Escribe tu nombre y un teléfono o correo.'; return; }
+    if (!f.acepto.checked) { msg.textContent = 'Marca la casilla de privacidad.'; return; }
+    var datos = {}; new FormData(f).forEach(function (v, k) { datos[k] = v; });
+    bt.disabled = true; msg.textContent = 'Enviando…';
+    fetch('/contacto/enviar.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.ok) { f.reset(); msg.textContent = '¡Recibido! Te contestamos lo antes posible.'; }
+        else { msg.textContent = d.error || 'No se ha podido enviar. Escríbenos por WhatsApp.'; }
+        bt.disabled = false;
+      })
+      .catch(function () { msg.textContent = 'No hay conexión. Escríbenos por WhatsApp.'; bt.disabled = false; });
+  });
+});

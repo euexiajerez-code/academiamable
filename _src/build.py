@@ -157,7 +157,7 @@ ICO_ATM = ('<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="curr
 ICO_OIR = ('<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">'
            '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>')
 
-NAV = [('/cursos/', 'Cursos'), ('/laboratorio/', 'Laboratorio'), ('/talleres/', 'Talleres'), ('/entidades/', 'Para entidades'), ('/mi-aprendizaje/', 'Mi aprendizaje')]
+NAV = [('/', 'Inicio'), ('/formacion/', 'Formación'), ('/academia/', 'La Academia'), ('/contacto/', 'Contacto'), ('/mi-aprendizaje/', 'Mi área')]
 
 PREFS_INLINE = ("<script>try{var p=JSON.parse(localStorage.getItem('aa-prefs')||'{}'),m={facil:'is-facil',oir:'is-oir',grande:'is-grande',"
                 "contraste:'is-contraste',pasos:'is-pasos',pictos:'is-pictos'};for(var k in m)if(p[k])document.documentElement.classList.add(m[k])}catch(e){}</script>")
@@ -191,8 +191,8 @@ def cabecera(activo):
 PIE = f'''<footer class="pie-web"><div class="c">
 <div class="rej">
 <div><a class="marca" href="/" style="color:#fff">{LOGO}{WM.replace('<b>', '<b style="color:#7FD3D4">')}</a><p style="margin-top:12px">Aprender, a tu manera. Una iniciativa de la entidad social Euexia Rural, con <a href="https://esamable.es">IA-Mable</a>.</p></div>
-<div><h2>Aprende</h2><ul><li><a href="/cursos/iniciacion-ia/">Curso gratis de IA</a></li><li><a href="/cursos/">Todos los cursos</a></li><li><a href="/laboratorio/">Laboratorio de prompts</a></li><li><a href="/metodo/">Cómo aprendes aquí</a></li><li><a href="/talleres/">Talleres</a></li><li><a href="/mi-aprendizaje/">Mi aprendizaje</a></li></ul></div>
-<div><h2>Contacto</h2><ul><li><a href="https://wa.me/{WA}">WhatsApp {WA_TXT}</a></li><li><a href="/entidades/">Formación para entidades y empresas</a></li><li><a href="https://euexiarural.com">Euexia Rural</a></li></ul></div>
+<div><h2>Aprende</h2><ul><li><a href="/formacion/pildoras/">Píldoras</a></li><li><a href="/formacion/laboratorios/">Laboratorios</a></li><li><a href="/formacion/cursos-y-talleres/">Cursos y talleres</a></li><li><a href="/formacion/a-medida/">Formación a medida</a></li><li><a href="/cursos/iniciacion-ia/">Curso gratis de IA</a></li><li><a href="/mi-aprendizaje/">Mi área de formación</a></li></ul></div>
+<div><h2>La Academia</h2><ul><li><a href="/academia/">Quiénes somos</a></li><li><a href="/metodo/">Cómo aprendes aquí</a></li><li><a href="/certificado/">Comprobar un certificado</a></li><li><a href="/contacto/">Contacto</a></li><li><a href="https://wa.me/{WA}">WhatsApp {WA_TXT}</a></li><li><a href="https://euexiarural.com">Euexia Rural</a></li></ul></div>
 </div>
 <p class="leg">{'Imágenes creadas con IA. ' if HAY_FOTOS else ''}© {datetime.date.today().year} {ENTIDAD['nombre']} · CIF {ENTIDAD['cif']} · <a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a> · <a href="/cookies/">Cookies</a></p>
 </div></footer>'''
@@ -348,65 +348,14 @@ def wa_link(msg):
     return f'https://wa.me/{WA}?text=' + msg.replace(' ', '%20')
 
 
-CATALOGO = [
-    {'tipo': 'Curso', 'titulo': C['titulo'], 'tono': 'm1', 'foto': 'modulo-1', 'ilu': 'modulo-1',
-     'estado': 'Disponible', 'estado_cls': 'si',
-     'desc': 'Qué es la inteligencia artificial, cómo usarla bien y para qué te sirve. Desde cero.',
-     'facil': 'Aprende qué es la inteligencia artificial. Empieza desde cero.',
-     'pills': ['Gratis', f'{C["horas"]} horas', '6 módulos', 'Versión Fácil'],
-     'nota': ('Ya están abiertos los módulos 1 y 2. El resto llega poco a poco.' if _modulos_abiertos(C) == 2 else
-              f'Ya están abiertos los módulos del 1 al {_modulos_abiertos(C)}. El resto llega poco a poco.' if 2 < _modulos_abiertos(C) < 6 else ''),
-     'cta': ('Empezar gratis', CURL)},
-    {'tipo': 'Curso', 'titulo': 'Crear con IA', 'tono': 'm5', 'foto': 'modulo-3', 'ilu': 'modulo-3',
-     'estado': 'Próximamente', 'estado_cls': 'pronto',
-     'desc': 'El siguiente paso: imágenes, carteles, voz, vídeos cortos y contenido para redes con IA, sin saber diseño. Con vídeos tutoriales y laboratorios.',
-     'facil': 'Aprende a hacer imágenes, carteles y vídeos con IA.',
-     'pills': ['49 €', '6 módulos', 'Versión Fácil', 'Con certificado'],
-     'nota': '', 'cta': ('Avísame', wa_link('Hola, quiero que me aviséis cuando salga el curso Crear con IA de AcademiAmable.'))},
-    {'tipo': 'Píldoras', 'titulo': 'Píldoras cortas', 'tono': 'm4', 'foto': 'modulo-4', 'ilu': 'modulo-4',
-     'estado': 'Próximamente', 'estado_cls': 'pronto',
-     'desc': 'Vídeos y tareas cortas para aprender una sola cosa y aplicarla ya: hacer un cartel con IA, resumir un documento largo…',
-     'facil': 'Vídeos cortos. Aprendes una cosa en poco tiempo.',
-     'pills': ['10 a 20 minutos', 'Un objetivo'],
-     'nota': '', 'cta': ('Avísame', wa_link('Hola, quiero que me aviséis cuando salgan las píldoras de AcademiAmable.'))},
-    {'tipo': 'Talleres', 'titulo': 'Talleres en directo', 'tono': 'm3', 'foto': 'publico-entidades', 'ilu': 'publico-entidades',
-     'estado': 'Próximamente', 'estado_cls': 'pronto',
-     'desc': 'Sesiones de 1 a 2 horas en Jerez de los Caballeros y su comarca, u online. Grupos pequeños y mucha práctica.',
-     'facil': 'Clases en directo. En persona o por internet. Grupos pequeños.',
-     'pills': ['En persona u online', '1 a 2 horas'],
-     'nota': '', 'cta': ('Ver talleres', '/talleres/')},
-    {'tipo': 'Para equipos', 'titulo': 'Formación a medida', 'tono': 'm2', 'foto': 'modulo-6', 'ilu': 'modulo-6',
-     'estado': 'Disponible', 'estado_cls': 'si',
-     'desc': 'Para asociaciones, empresas, centros educativos y ayuntamientos: formación en IA sobre vuestro propio trabajo.',
-     'facil': 'Damos clases a tu equipo. Las adaptamos a vuestro trabajo.',
-     'pills': ['Para entidades', 'Precio especial ONG'],
-     'nota': '', 'cta': ('Pedir información', '/entidades/')},
-]
-
 
 N_LECC = len(LECCIONES)
 N_LABS = sum(1 for Lc in LECCIONES.values() for _, bl in Lc['pasos'] for b in bl if b[0] == 'lab') + N_LECC  # + el repaso de cada lección
-MET_FILAS = ''.join(f'<div class="met-fila" role="row"><span role="cell" class="met-no">{e(a)}</span><span role="cell" class="met-si">{e(b)}</span></div>' for a, b in [('Ves vídeos y lees.', 'Primero tocas y pruebas en un laboratorio; luego la explicación encaja.'), ('Un examen al final.', 'Un repaso relámpago al empezar cada lección: lo que fallas vuelve antes.'), ('Te ponen una nota.', 'Te decimos por qué has fallado, al momento, en normal y en Fácil.'), ('Avanzas lo sepas o no.', 'Un medidor de dominio te dice qué tienes firme y qué repasar, sin bloquearte.'), ('Textos pensados para quien ya sabe.', 'Lectura Fácil validada, audio, letra grande y paso a paso en cada página.'), ('Repites lo que dice el curso.', 'Se lo explicas a alguien de tu vida y se lo mandas por WhatsApp.'), ('Registro, datos y prisas.', 'Sin registro, sin cuentas atrás y con tu progreso guardado en tu móvil.')])
+MET_FILAS = ''.join(f'<div class="met-fila" role="row"><span role="cell" class="met-no">{e(a)}</span><span role="cell" class="met-si">{e(b)}</span></div>' for a, b in [('Ves vídeos y lees.', 'Primero tocas y pruebas en un laboratorio; luego la explicación encaja.'), ('Un examen al final.', 'Un repaso relámpago al empezar cada lección: lo que fallas vuelve antes.'), ('Te ponen una nota.', 'Te decimos por qué has fallado, al momento, en normal y en Fácil.'), ('Avanzas lo sepas o no.', 'Un medidor de dominio te dice qué tienes firme y qué repasar, sin bloquearte.'), ('Textos pensados para quien ya sabe.', 'Lectura Fácil validada, audio, letra grande y paso a paso en cada página.'), ('Repites lo que dice el curso.', 'Se lo explicas a alguien de tu vida y se lo mandas por WhatsApp.'), ('Registro, datos y prisas.', 'Lo gratis, sin registro; sin cuentas atrás y con tu progreso guardado en tu móvil.')])
 
 
-def catalogo_tarjetas(h='h3'):
-    out = []
-    for c in CATALOGO:
-        foto = foto_o_ilu(c['foto'], ilu(c['ilu'], 320, 240, 'cat-img'), 'cat-img', alt='')
-        pills = ''.join(f'<span class="pill{" gratis" if p == "Gratis" else ""}">{e(p)}</span>' for p in c['pills'])
-        nota = f'<p class="cat-nota">{e(c["nota"])}</p>' if c['nota'] else ''
-        txt, url = c['cta']
-        ext = ' target="_blank" rel="noopener"' if url.startswith('http') else ''
-        out.append(
-            f'<li class="cat {c["tono"]}"><article>'
-            f'<div class="cat-foto">{foto}<span class="cat-tipo">{e(c["tipo"])}</span>'
-            f'<span class="cat-estado {c["estado_cls"]}">{e(c["estado"])}</span></div>'
-            f'<div class="cat-cuerpo"><{h}><a href="{url}"{ext}>{e(c["titulo"])}</a></{h}>'
-            f'<p class="cat-desc n-only">{e(c["desc"])}</p><p class="cat-desc f-only">{e(c["facil"])}</p>'
-            f'<p class="pills">{pills}</p>{nota}'
-            f'<a class="btn peq cat-btn" href="{url}"{ext} aria-hidden="true" tabindex="-1">{e(txt)}</a></div>'
-            f'</article></li>')
-    return '<ul class="cat-rej" role="list">' + ''.join(out) + '</ul>'
+
+
 TODAS = [(l[0], l[1], l[2], m) for m in C['modulos'] for l in m['lecciones']]
 N_LEC = len(TODAS)
 IDS_PUB = [l[0] for l in TODAS if l[2]]
@@ -432,7 +381,7 @@ def portada():
     publico = [('publico-pymes', 'Pymes y autónomos', 'Para ahorrar tiempo con la IA en el día a día del negocio.'),
                ('publico-mayores', 'Personas mayores y vecinos', 'Para usar el móvil y la IA sin miedo, también en trámites.'),
                ('publico-comprension', 'Personas con dificultades de comprensión', 'Todo en lectura fácil, con audio y paso a paso.'),
-               ('publico-entidades', 'Entidades sociales y docentes', 'Formación para equipos y materiales accesibles. <a href="/entidades/">Ver formación a medida</a>.')]
+               ('publico-entidades', 'Entidades sociales y docentes', 'Formación para equipos y materiales accesibles. <a href="/formacion/a-medida/">Ver formación a medida</a>.')]
     ilu_pub = {'publico-pymes': 'publico-negocio'}
     publico_html = ''.join(f'<div class="tar fig"><div class="marco">{foto_o_ilu(f, ilu(ilu_pub.get(f, f), 240, 180, "fig-img"), "fig-img")}</div><div class="fig-txt"><h3>{t}</h3><p>{d}</p></div></div>' for f, t, d in publico)
     hero_img = foto_o_ilu('portada', ilu('portada', 600, 560, 'hero-img', lazy=False), 'hero-img', hero=True)
@@ -442,20 +391,31 @@ def portada():
 <section class="{hero_cls}"><div class="c">
 <div class="hero-txt">
 <span class="etq">Academia online · Euexia Rural</span>
-<h1>Aprende a usar la inteligencia artificial, a tu manera</h1>
-{B('<p class="ent">Cursos cortos, píldoras y talleres para entender la tecnología y sacarle partido en tu trabajo, en casa y en tu pueblo. Todo se puede leer, ver u oír, y todo tiene versión Fácil.</p>',
-   '<p class="ent">Aquí aprendes a usar la tecnología. Puedes leer, ver vídeos o escuchar. Todo está también en lectura fácil.</p>')}
-<div class="acc"><a class="btn" href="#cursos">Ver los cursos</a><button class="btn lin" type="button" data-abre-panel aria-haspopup="dialog">{ICO_ATM}Aprender a tu manera</button></div>
+<h1>Aprende, a tu manera</h1>
+{B('<p class="ent">Formación práctica sobre inteligencia artificial, tecnología centrada en la persona y autismo. Píldoras, laboratorios, cursos y talleres que se pueden leer, ver u oír, con versión Fácil y a tu ritmo.</p>',
+   '<p class="ent">Aquí aprendes cosas útiles. Puedes leer, ver vídeos o escuchar. Todo está también en lectura fácil.</p>')}
+<div class="acc"><a class="btn" href="#formas">Ver cómo aprender</a><button class="btn lin" type="button" data-abre-panel aria-haspopup="dialog">{ICO_ATM}Aprender a tu manera</button></div>
 </div>
 <div class="hero-arte">{hero_img}</div>
 </div></section>
 
-<section class="sec cat-sec" id="cursos" aria-labelledby="cursos-t"><div class="c">
-<span class="etq">Nuestra formación</span>
-<h2 id="cursos-t">Elige por dónde empezar</h2>
-{B('<p>Cursos, píldoras, talleres y formación para equipos. Todo con versión Fácil y para hacerlo a tu ritmo.</p>',
-   '<p>Aquí tienes todo lo que puedes aprender. Elige uno.</p>')}
-{catalogo_tarjetas()}
+<section class="sec cat-sec" id="formas" aria-labelledby="formas-t"><div class="c">
+<span class="etq">Cuatro formas de aprender</span>
+<h2 id="formas-t">Elige cómo quieres aprender</h2>
+{B('<p>Toca una para ver qué hay dentro, ordenado por temas.</p>', '<p>Elige una. Dentro están los temas.</p>')}
+{tarjetas_modalidad()}
+<h2 class="sub-h">Nuestros temas</h2>
+{chips_areas()}
+</div></section>
+
+<section class="sec" aria-labelledby="empieza-t"><div class="c">
+<span class="etq">Ya disponible</span>
+<h2 id="empieza-t">Empieza hoy, gratis</h2>
+{rejilla_form([f for f in FORMACIONES if f['estado'] == 'disponible'])}
+<h2 class="sub-h">En camino</h2>
+{B('<p>Estas formaciones están en preparación. Pulsa «Avísame» en las que te interesen: así sabemos qué hacer primero.</p>', '<p>Pronto habrá más. Pide que te avisemos.</p>')}
+{rejilla_form([f for f in FORMACIONES if f['estado'] != 'disponible'][:6])}
+<p><a class="btn lin" href="/formacion/">Ver toda la formación</a></p>
 </div></section>
 
 <section class="sec banda menta"><div class="c">
@@ -516,33 +476,17 @@ def portada():
 
 
 # ---------- Catálogo ----------
-def catalogo():
-    cuerpo = f'''
-<div class="pag-cab"><div class="c"><p class="migas"><a href="/">Inicio</a> › Cursos</p>
-<h1>Nuestra formación</h1>
-{B('<p>Cursos, píldoras, talleres y formación para equipos. Elige por dónde empezar: todo tiene versión Fácil.</p>', '<p>Aquí tienes todo lo que puedes aprender. Elige uno.</p>')}
-</div></div>
-<div class="c cat-pag">
-{catalogo_tarjetas('h2')}
-</div>'''
-    pagina('cursos', 'Cursos de IA y tecnología en versión Fácil | AcademiAmable',
-           'Catálogo de AcademiAmable: curso gratis de inteligencia artificial desde cero, píldoras de 10 a 20 minutos y talleres. Todo con versión Fácil.',
-           cuerpo, activo='/cursos/', prioridad='0.8')
-
 
 # ---------- Ficha del curso ----------
 def ficha():
     mods = ''
     for m in C['modulos']:
-        lis = ''
-        for lid, tit, pub, _ in [(l[0], l[1], l[2], m) for l in m['lecciones']]:
-            lnk = f'<a href="{url_lec(lid)}">{e(tit)}</a>' if pub else f'<span class="pronto">{e(tit)} · próximamente</span>'
-            lis += f'<li><span class="est" data-lec="{lid}" role="img" aria-label="Sin terminar"></span>{lnk}</li>'
         mids = ','.join(l[0] for l in m['lecciones'])
-        mods += (f'<li class="m{m["n"]}" id="modulo-{m["n"]}">{marco_modulo(m["n"], "mod-marco")}<div class="mod-cuerpo">'
-                 f'<h3><span class="mod-n">Módulo {m["n"]}</span> {e(m["titulo"])}</h3><p class="preg">{e(m["pregunta"])}</p>'
-                 f'<div class="mod-prog"><div class="barra peq" data-barra="{mids}" data-txt="txt-m{m["n"]}" role="presentation"><i></i></div><p id="txt-m{m["n"]}"></p></div>'
-                 f'<ul class="lecs">{lis}</ul><p class="tarea-mod"><b>Tarea práctica:</b> {e(m["tarea"])}.</p></div></li>')
+        mods += (f'<li class="mt m{m["n"]}"><article>{marco_modulo(m["n"], "mt-marco")}<div class="mt-cuerpo">'
+                 f'<p class="mt-n">Módulo {m["n"]} · {len(m["lecciones"])} lecciones</p>'
+                 f'<h3><a href="{CURL}modulo-{m["n"]}/">{e(m["titulo"])}</a></h3><p class="preg">{e(m["pregunta"])}</p>'
+                 f'<div class="barra peq" data-barra="{mids}" data-txt="txt-m{m["n"]}" role="presentation"><i></i></div><p class="mt-prog" id="txt-m{m["n"]}"></p>'
+                 f'<span class="btn peq mt-btn" aria-hidden="true">Entrar al módulo</span></div></article></li>')
     objs = ''.join(f'<li>{e(o)}</li>' for o in C['objetivos'])
     faq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in C['faq'])
     primera = next(l for l in TODAS if l[2])
@@ -550,7 +494,7 @@ def ficha():
     cuerpo = f'''
 <div class="curso-cab"><div class="c">
 <div class="curso-cab-txt">
-<p class="migas"><a href="/">Inicio</a> › <a href="/cursos/">Cursos</a> › {e(C['titulo'])}</p>
+<p class="migas"><a href="/">Inicio</a> › <a href="/formacion/cursos-y-talleres/">Cursos y talleres</a> › {e(C['titulo'])}</p>
 <p class="pills"><span class="pill gratis">Gratis</span> <span class="pill">{C['horas']} horas</span> <span class="pill">6 módulos</span> <span class="pill">Con certificado</span></p>
 <h1>{e(C['titulo'])}: curso gratis de inteligencia artificial desde cero</h1>
 {B('<p class="ent">' + e(C['descripcion']) + '</p>', '<p>' + e(C['facil']) + '</p>')}
@@ -560,9 +504,9 @@ def ficha():
 </div></div>
 <div class="c">
 <h2>Qué vas a aprender</h2><ul class="lista-ok">{objs}</ul>
-<h2>Módulos y lecciones</h2>
-<p>Cada lección sigue el mismo ciclo: situación, descubre, prueba, conecta, comparte y piensa. Las lecciones se van abriendo una a una.</p>
-<ol class="mods">{mods}</ol>
+<h2>Los 6 módulos</h2>
+{B('<p>Elige un módulo para ver sus lecciones, su vídeo y su tarea. Puedes hacerlos en orden o empezar por el que más te interese; tu progreso se guarda solo.</p>', '<p>Elige un módulo. Dentro están las lecciones.</p>')}
+<ol class="mt-rej">{mods}</ol>
 <h2>Preguntas frecuentes</h2><div class="faq">{faq}</div>
 </div>'''
     curso_sch = {'@context': 'https://schema.org', '@type': 'Course', 'name': f'{C["titulo"]}: {C["subtitulo"]}',
@@ -576,7 +520,48 @@ def ficha():
                'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in C['faq']]}
     pagina(CURL.strip('/'), 'Curso de IA gratis desde cero, en versión Fácil | AcademiAmable',
            'Curso gratis de inteligencia artificial para empezar desde cero: qué es, tipos, ChatGPT y otras, cómo pedirle bien y usarla con cabeza. Versión Fácil y certificado.',
-           cuerpo, activo='/cursos/', schema=[curso_sch, faq_sch], prioridad='0.9')
+           cuerpo, activo='/formacion/', schema=[curso_sch, faq_sch], prioridad='0.9')
+
+
+def modulo(m):
+    lis = ''
+    for i, (lid, tit, pub) in enumerate(m['lecciones'], 1):
+        Lc = LECCIONES.get(lid)
+        mins = f'{Lc["minutos"]} min' if Lc else 'Próximamente'
+        num = Lc['num'] if Lc else f'{m["n"]}.{i}'
+        enl = f'<a href="{url_lec(lid)}">{e(tit)}</a>' if pub else e(tit)
+        lis += (f'<li class="lt"><span class="est" data-lec="{lid}" role="img" aria-label="Sin terminar"></span>'
+                f'<span class="lt-n">{num}</span><span class="lt-t">{enl}</span><span class="lt-m">{mins}</span></li>')
+    mids = ','.join(l[0] for l in m['lecciones'])
+    prev = next((x for x in C['modulos'] if x['n'] == m['n'] - 1), None)
+    sig = next((x for x in C['modulos'] if x['n'] == m['n'] + 1), None)
+    nav = '<nav class="mod-nav" aria-label="Otros módulos">'
+    nav += f'<a class="btn lin peq" href="{CURL}modulo-{prev["n"]}/">← Módulo {prev["n"]}</a>' if prev else '<span></span>'
+    nav += f'<a class="btn lin peq" href="{CURL}">Todos los módulos</a>'
+    nav += f'<a class="btn lin peq" href="{CURL}modulo-{sig["n"]}/">Módulo {sig["n"]} →</a>' if sig else '<a class="btn lin peq" href="/certificado/">Tu certificado</a>'
+    nav += '</nav>'
+    primera = next((l for l in m['lecciones'] if l[2]), None)
+    cuerpo = f"""
+<div class="lec-cab m{m['n']}"><div class="c lec-cab-rej">
+<div class="lec-cab-txt">
+<p class="migas"><a href="/formacion/cursos-y-talleres/">Cursos y talleres</a> › <a href="{CURL}">{e(C['titulo'])}</a> › Módulo {m['n']}</p>
+<h1>Módulo {m['n']}: {e(m['titulo'])}</h1>
+<p class="lec-meta">{e(m['pregunta'])}</p>
+<div class="barra" data-barra="{mids}" data-txt="txt-mod" role="presentation"><i></i></div><p id="txt-mod" class="mt-prog"></p>
+{f'<div class="acc"><a class="btn" href="{url_lec(primera[0])}">Empezar el módulo</a></div>' if primera else ''}
+</div>
+{marco_modulo(m['n'], 'lec-marco', hero=True)}
+</div></div>
+<div class="c estrecho">
+{video_de(f'modulo-{m["n"]}', 'Presentación del módulo ' + str(m['n']))}
+<h2>Lecciones</h2>
+<ol class="lt-lista">{lis}</ol>
+<p class="tarea-mod"><b>Tarea práctica del módulo:</b> {e(m['tarea'])}.</p>
+{nav}
+</div>"""
+    pagina(f'{CURL.strip("/")}/modulo-{m["n"]}', f'Módulo {m["n"]}: {m["titulo"]} · {C["titulo"]} | AcademiAmable',
+           f'Módulo {m["n"]} del curso gratis {C["titulo"]}: {m["pregunta"]} Lecciones, tarea práctica y progreso.'[:158],
+           cuerpo, activo='/formacion/', prioridad='0.6', precarga=ruta_foto(f'modulo-{m["n"]}')[1])
 
 
 # ---------- Lección ----------
@@ -614,8 +599,9 @@ def leccion(Lc):
         (f'<a href="{url_lec(lid)}">{e(t)}</a>' if lid in IDS_PUB else f'«{e(t)}» (próximamente)') for lid, t in Lc['conecta'])
     idx = [l[0] for l in TODAS].index(Lc['id'])
     sig = TODAS[idx + 1] if idx + 1 < len(TODAS) else None
-    sig_html = (f'<a class="btn" href="{url_lec(sig[0])}">Siguiente lección</a>' if sig and sig[2]
-                else (f'<p>La siguiente lección, «{e(sig[1])}», se publica muy pronto.</p>' if sig else ''))
+    volver = f'<a class="btn lin" href="{CURL}modulo-{m["n"]}/">Volver al módulo {m["n"]}</a>'
+    sig_html = volver + (f'<a class="btn" href="{url_lec(sig[0])}">Siguiente lección</a>' if sig and sig[2]
+                else (f'<p>La siguiente lección, «{e(sig[1])}», se publica muy pronto.</p>' if sig else '<a class="btn" href="/certificado/">Consigue tu certificado</a>'))
     navp = ('<div class="nav-pasos"><button class="btn lin peq" type="button" data-paso="-1">Anterior</button>'
             '<span data-paso-txt aria-live="polite" style="align-self:center"></span>'
             '<button class="btn peq" type="button" data-paso="1">Siguiente</button></div>')
@@ -638,7 +624,7 @@ def leccion(Lc):
     cuerpo = f'''
 <div class="lec-cab m{m['n']}"><div class="c lec-cab-rej">
 <div class="lec-cab-txt">
-<p class="migas"><a href="{CURL}">{e(C['titulo'])}</a> › Módulo {m['n']} · {e(m['titulo'])}</p>
+<p class="migas"><a href="{CURL}">{e(C['titulo'])}</a> › <a href="{CURL}modulo-{m['n']}/">Módulo {m['n']} · {e(m['titulo'])}</a></p>
 <h1>{Lc['num']} · {e(Lc['titulo'])}</h1>
 <p class="lec-meta">{Lc['minutos']} minutos · 6 pasos · <button class="g" type="button" data-def="Pulsa el botón amarillo «A tu manera» para leer en fácil, escuchar o ver la lección paso a paso.">¿Cómo la quieres?</button></p>
 <ol class="mini-ciclo" aria-hidden="true">{''.join(f'<li>{ilu("ico-" + PASO_ICO[n], 96, 96)}</li>' for n, _ in Lc['pasos'] if n in PASO_ICO)}</ol>
@@ -662,7 +648,7 @@ def leccion(Lc):
            'description': Lc['descripcion'], 'inLanguage': 'es', 'isAccessibleForFree': True, 'learningResourceType': 'Lesson',
            'timeRequired': f'PT{Lc["minutos"]}M', 'isPartOf': {'@type': 'Course', 'name': C['titulo'], 'url': DOM + CURL}}
     pagina(url_lec(Lc['id']).strip('/'), f'{Lc["titulo"]}: explicado fácil | Curso de IA gratis', Lc['descripcion'],
-           cuerpo, activo='/cursos/', schema=[sch], prioridad='0.7', precarga=ruta_foto(f'modulo-{m["n"]}')[1])
+           cuerpo, activo='/formacion/', schema=[sch], prioridad='0.7', precarga=ruta_foto(f'modulo-{m["n"]}')[1])
 
 
 # ---------- Laboratorio de prompts (página pública) ----------
@@ -701,7 +687,7 @@ def laboratorio():
            'accessibilityFeature': ['simplifiedLanguage', 'highContrastDisplay', 'largePrint', 'ttsMarkup']}
     pagina('laboratorio', 'Evaluador de prompts gratis en español | AcademiAmable',
            'Evaluador y constructor de prompts gratis en español: escribe lo que le pedirías a ChatGPT, Gemini o Claude y mira al momento qué le falta. Con versión Fácil.',
-           cuerpo, activo='/laboratorio/', schema=[sch], prioridad='0.8')
+           cuerpo, activo='/formacion/', schema=[sch], prioridad='0.8')
 
 
 # ---------- Cómo aprendes aquí: el Método AcademiAmable ----------
@@ -832,7 +818,7 @@ def mapa():
 <h2>Las lecciones en lista</h2><ul>{lista}</ul>
 </div>'''
     pagina(CURL.strip('/') + '/mapa', 'Mapa del curso de IA gratis | AcademiAmable',
-           'Las lecciones del curso gratis IA sin miedo y cómo se conectan entre sí, de un vistazo.', cuerpo, activo='/cursos/', prioridad='0.5')
+           'Las lecciones del curso gratis IA sin miedo y cómo se conectan entre sí, de un vistazo.', cuerpo, activo='/formacion/', prioridad='0.5')
 
 
 # ---------- Mi aprendizaje ----------
@@ -877,40 +863,263 @@ def mi_aprendizaje():
 
 
 # ---------- Talleres ----------
-def talleres():
-    msg = 'Hola, quiero que me aviséis de los próximos talleres de AcademiAmable.'
-    cuerpo = f'''
-<div class="pag-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › Talleres</p><h1>Talleres en directo</h1>
-{B('<p>Sesiones de 1 a 2 horas, en persona en Jerez de los Caballeros y su comarca, u online. Grupos pequeños, mucha práctica y versión Fácil de todos los materiales.</p>',
-   '<p>Los talleres son clases en directo. Pueden ser en persona o por internet. Son grupos pequeños.</p>')}
-</div></div><div class="c estrecho">
-<h2>Próximos talleres</h2>
-<p class="aviso">Estamos preparando el calendario. Escríbenos y te avisamos el primero.</p>
-<a class="btn" href="https://wa.me/{WA}?text={msg.replace(' ', '%20')}">Avisadme por WhatsApp</a>
-<h2>¿Quieres un taller para tu grupo?</h2><p>Lo organizamos para tu asociación, tu empresa o tu ayuntamiento. <a href="/entidades/">Mira la formación a medida</a>.</p>
-</div>'''
-    pagina('talleres', 'Talleres de inteligencia artificial en Extremadura | AcademiAmable',
-           'Talleres prácticos de IA en Jerez de los Caballeros, su comarca y online. Grupos pequeños y materiales en lectura fácil.',
-           cuerpo, activo='/talleres/', prioridad='0.6')
-
 
 # ---------- Entidades ----------
-def entidades():
-    msg = 'Hola, queremos información sobre formación a medida de AcademiAmable para nuestro equipo.'
+
+# ---------- Academia: modalidades, áreas y fichas de formación ----------
+try:
+    from oferta import AREAS, MODALIDADES, FORMACIONES  # noqa: E402
+except ImportError:  # mientras no exista el catálogo
+    AREAS, MODALIDADES, FORMACIONES = [], [], []
+AREA = {a['id']: a for a in AREAS}
+MODAL = {m['id']: m for m in MODALIDADES}
+ESTADO_TXT = {'disponible': 'Disponible', 'proximamente': 'Próximamente'}
+
+
+def url_form(f):
+    return f.get('url') or f'/formacion/{f["slug"]}/'
+
+
+def video_de(clave, titulo):
+    """Vídeo de img/videos/<clave>.mp4 con subtítulos <clave>.vtt si existen; si no, nada."""
+    mp4 = os.path.join(RAIZ, 'img', 'videos', clave + '.mp4')
+    if not os.path.exists(mp4):
+        return ''
+    vtt = os.path.join(RAIZ, 'img', 'videos', clave + '.vtt')
+    pista = f'<track kind="captions" srclang="es" label="Español" src="/img/videos/{clave}.vtt" default>' if os.path.exists(vtt) else ''
+    poster = f' poster="/img/videos/{clave}.webp"' if os.path.exists(os.path.join(RAIZ, 'img', 'videos', clave + '.webp')) else ''
+    return (f'<figure class="video"><video controls preload="none" playsinline{poster} aria-label="Vídeo: {e(titulo)}">'
+            f'<source src="/img/videos/{clave}.mp4" type="video/mp4">{pista}</video>'
+            f'<figcaption>Vídeo con presentador creado con IA.</figcaption></figure>')
+
+
+def wa_aviso(f):
+    return wa_link(f'Hola, quiero que me aviséis cuando salga «{f["titulo"]}» de AcademiAmable.')
+
+
+def tarjeta_form(f, h='h3'):
+    a, m = AREA.get(f['area'], {}), MODAL.get(f['modalidad'], {})
+    url = url_form(f)
+    pills = []
+    if f.get('precio'):
+        pills.append(f'<span class="pill{" gratis" if f["precio"] == "Gratis" else ""}">{e(f["precio"])}</span>')
+    if f.get('duracion'):
+        pills.append(f'<span class="pill">{e(f["duracion"])}</span>')
+    est = f['estado']
+    btn = 'Empezar' if est == 'disponible' else 'Ver y avisarme'
+    return (f'<li class="fz {a.get("tono", "m1")}"><article>'
+            f'<div class="fz-cab"><span class="fz-mod">{e(m.get("corto", ""))}</span>'
+            f'<span class="cat-estado {"si" if est == "disponible" else "pronto"}">{ESTADO_TXT[est]}</span>'
+            f'<p class="fz-area">{e(a.get("t", ""))}</p></div>'
+            f'<div class="fz-cuerpo"><{h}><a href="{url}">{e(f["titulo"])}</a></{h}>'
+            f'<p class="n-only">{e(f["resumen"])}</p><p class="f-only">{e(f["facil"])}</p>'
+            f'<p class="pills">{"".join(pills)}</p>'
+            f'<span class="btn peq fz-btn" aria-hidden="true">{btn}</span></div></article></li>')
+
+
+def rejilla_form(lista, h='h3'):
+    return '<ul class="fz-rej" role="list">' + ''.join(tarjeta_form(f, h) for f in lista) + '</ul>'
+
+
+def tarjetas_modalidad(h='h3'):
+    out = []
+    for m in MODALIDADES:
+        n_disp = sum(1 for f in FORMACIONES if f['modalidad'] == m['id'] and f['estado'] == 'disponible')
+        n_prox = sum(1 for f in FORMACIONES if f['modalidad'] == m['id'] and f['estado'] != 'disponible')
+        cuenta = ('A tu medida' if m['id'] == 'a-medida' else
+                  ' · '.join(x for x in [f'{n_disp} disponible{"s" if n_disp != 1 else ""}' if n_disp else '',
+                                          f'{n_prox} en camino' if n_prox else ''] if x))
+        foto = foto_o_ilu(m.get('foto', 'modulo-1'), ilu(m.get('foto', 'modulo-1'), 320, 240, 'cat-img'), 'cat-img', alt='')
+        out.append(f'<li class="cat {m["tono"]}"><article>'
+                   f'<div class="cat-foto">{foto}</div>'
+                   f'<div class="cat-cuerpo"><{h}><a href="/formacion/{m["id"]}/">{e(m["t"])}</a></{h}>'
+                   f'<p class="cat-desc n-only">{e(m["d"])}</p><p class="cat-desc f-only">{e(m["df"])}</p>'
+                   f'<p class="cat-para">{e(m["para"])}</p><p class="cat-nota">{e(cuenta)}</p>'
+                   f'<span class="btn peq cat-btn" aria-hidden="true">Entrar</span></div></article></li>')
+    return '<ul class="cat-rej mod4" role="list">' + ''.join(out) + '</ul>'
+
+
+def chips_areas():
+    return ('<ul class="areas-rej" role="list">' + ''.join(
+        f'<li class="{a["tono"]}"><a href="/formacion/#area-{a["id"]}"><b>{e(a["t"])}</b>'
+        f'<span class="n-only">{e(a["d"])}</span><span class="f-only">{e(a["df"])}</span></a></li>' for a in AREAS) + '</ul>')
+
+
+def formacion_indice():
+    secs = ''
+    for a in AREAS:
+        lst = [f for f in FORMACIONES if f['area'] == a['id']]
+        lst.sort(key=lambda f: (f['estado'] != 'disponible', [m['id'] for m in MODALIDADES].index(f['modalidad'])))
+        secs += (f'<section class="area-sec {a["tono"]}" id="area-{a["id"]}" aria-labelledby="area-{a["id"]}-t">'
+                 f'<h2 id="area-{a["id"]}-t">{e(a["t"])}</h2>{B("<p>" + e(a["d"]) + "</p>", "<p>" + e(a["df"]) + "</p>")}'
+                 f'{rejilla_form(lst)}</section>')
     cuerpo = f'''
-<div class="pag-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › Para entidades y empresas</p>
-<h1>Formación a medida para tu equipo</h1>
-{B('<p>Llevamos AcademiAmable a tu asociación, empresa, centro educativo o ayuntamiento: formación en IA y tecnología adaptada a vuestro trabajo, con casos reales y materiales en lectura fácil.</p>',
-   '<p>Damos clases a equipos de trabajo. Las clases se adaptan a cada equipo. Los materiales están en lectura fácil.</p>')}
-</div></div><div class="c estrecho">
-<h2>Qué incluye</h2>
-<ul class="lista-ok"><li>Diagnóstico corto de qué necesita tu equipo.</li><li>Sesiones en persona u online con tareas sobre vuestro propio trabajo.</li><li>Materiales accesibles: versión Fácil, audio e infografías.</li><li>Acceso a los cursos de la Academia para seguir practicando.</li></ul>
-<h2>Para quién</h2><p>Entidades sociales, pymes, comercios, docentes, centros de mayores y ayuntamientos. Precio especial para entidades sociales y para clientes de <a href="https://esamable.es">IA-Mable</a>.</p>
-<a class="btn" href="https://wa.me/{WA}?text={msg.replace(' ', '%20')}">Pedir información por WhatsApp</a>
+<div class="pag-cab"><div class="c"><p class="migas"><a href="/">Inicio</a> › Formación</p>
+<h1>Toda nuestra formación</h1>
+{B('<p>Elige cómo quieres aprender: píldoras cortas, laboratorios para practicar, cursos y talleres, o formación a medida para tu equipo. Y elige el tema: inteligencia artificial, tecnología centrada en la persona o autismo.</p>',
+   '<p>Elige cómo quieres aprender. Elige el tema.</p>')}
+</div></div>
+<div class="c">
+<h2 class="sub-h">Cuatro formas de aprender</h2>
+{tarjetas_modalidad()}
+{secs}
 </div>'''
-    pagina('entidades', 'Formación en IA para entidades y empresas | AcademiAmable',
-           'Formación a medida en inteligencia artificial para asociaciones, empresas, docentes y ayuntamientos, con materiales en lectura fácil.',
-           cuerpo, activo='/entidades/', prioridad='0.6')
+    pagina('formacion', 'Formación: píldoras, laboratorios, cursos y talleres | AcademiAmable',
+           'Catálogo de AcademiAmable: píldoras, laboratorios, cursos, talleres y formación a medida sobre inteligencia artificial, tecnología centrada en la persona y autismo, en versión Fácil.',
+           cuerpo, activo='/formacion/', prioridad='0.9')
+
+
+def formacion_modalidad(m):
+    secs = ''
+    for a in AREAS:
+        lst = [f for f in FORMACIONES if f['area'] == a['id'] and f['modalidad'] == m['id']]
+        lst.sort(key=lambda f: f['estado'] != 'disponible')
+        if lst:
+            cont = rejilla_form(lst)
+        else:
+            msg = wa_link(f'Hola, me interesaría {m["t"].lower()} de {a["t"].lower()} en AcademiAmable.')
+            cont = f'<p class="aviso">Aún no tenemos {e(m["t"].lower())} en esta área. ¿Te interesa? <a href="{msg}" target="_blank" rel="noopener">Cuéntanoslo por WhatsApp</a> y la tendremos en cuenta.</p>'
+        secs += (f'<section class="area-sec {a["tono"]}" id="area-{a["id"]}" aria-labelledby="ma-{a["id"]}-t">'
+                 f'<h2 id="ma-{a["id"]}-t">{e(a["t"])}</h2>{cont}</section>')
+    otras = ''.join(f'<li><a class="btn lin peq" href="/formacion/{o["id"]}/">{e(o["t"])}</a></li>' for o in MODALIDADES if o['id'] != m['id'])
+    cuerpo = f'''
+<div class="pag-cab {m['tono']} mod-cab"><div class="c"><p class="migas"><a href="/">Inicio</a> › <a href="/formacion/">Formación</a> › {e(m['t'])}</p>
+<span class="etq">{e(m['para'])}</span>
+<h1>{e(m['t'])}</h1>
+{B('<p class="ent">' + e(m['d']) + '</p>', '<p>' + e(m['df']) + '</p>')}
+</div></div>
+<div class="c">{secs}
+<h2 class="sub-h">Otras formas de aprender</h2><ul class="otras-mod" role="list">{otras}</ul></div>'''
+    pagina(f'formacion/{m["id"]}', f'{m["t"]} | AcademiAmable', f'{m["t"]} de AcademiAmable: {m["d"]}'[:158],
+           cuerpo, activo='/formacion/', prioridad='0.8')
+
+
+def formacion_ficha(f):
+    a, m = AREA[f['area']], MODAL[f['modalidad']]
+    objs = ''.join(f'<li>{e(o)}</li>' for o in f.get('objetivos', []))
+    conts = ''.join(f'<li>{e(c)}</li>' for c in f.get('contenidos', []))
+    pills = ''.join(f'<span class="pill{" gratis" if p == "Gratis" else ""}">{e(p)}</span> ' for p in [f.get('precio') or 'Precio por anunciar', f.get('duracion')] if p)
+    if f['estado'] == 'disponible':
+        cta = f'<a class="btn" href="{url_form(f)}">Empezar</a>'
+    else:
+        cta = (f'<a class="btn" href="{wa_aviso(f)}" target="_blank" rel="noopener">Avísame cuando salga</a>'
+               f'<a class="btn lin" href="/contacto/?motivo=aviso&amp;tema={e(f["titulo"])}">Avisadme por correo</a>')
+    revisar = '<p class="aviso">Propuesta en revisión por profesionales del área.</p>' if f.get('revisar') else ''
+    cuerpo = f'''
+<div class="pag-cab {a['tono']} mod-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › <a href="/formacion/{m['id']}/">{e(m['t'])}</a> › {e(f['titulo'])}</p>
+<p class="pills"><span class="pill">{e(m['corto'])}</span> <span class="pill">{e(a['t'])}</span> <span class="pill {'gratis' if f['estado'] == 'disponible' else 'pronto'}">{ESTADO_TXT[f['estado']]}</span></p>
+<h1>{e(f['titulo'])}</h1>
+{B('<p class="ent">' + e(f['resumen']) + '</p>', '<p>' + e(f['facil']) + '</p>')}
+<p class="pills">{pills}</p>
+<div class="acc">{cta}</div>
+</div></div>
+<div class="c estrecho">
+{video_de(f['slug'], f['titulo'])}
+{revisar}
+<h2>Qué vas a aprender</h2><ul class="lista-ok">{objs}</ul>
+<h2>Qué incluye</h2><ul>{conts}</ul>
+<h2>Para quién</h2><p>{e(f.get('para_quien', ''))}</p>
+<h2>Cómo se aprende</h2>{B('<p>Como todo en la Academia: con el <a href="/metodo/">Método AcademiAmable</a>, que es aprender tocando y probando, con versión Fácil, audio y a tu ritmo.</p>', '<p>Aprendes probando. Todo está en lectura fácil.</p>')}
+<div class="acc">{cta}</div>
+</div>'''
+    pagina(f'formacion/{f["slug"]}', f'{f["titulo"]} | AcademiAmable', (f['resumen'])[:158], cuerpo, activo='/formacion/', prioridad='0.5')
+
+
+def academia():
+    mods = ''.join(f'<li><b>{e(m["t"])}:</b> {e(m["para"].lower())}</li>' for m in MODALIDADES)
+    cuerpo = f'''
+<div class="pag-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › La Academia</p>
+<h1>La Academia</h1>
+{B('<p class="ent">AcademiAmable es la academia en línea de la Asociación Euexia Rural, de Jerez de los Caballeros. Enseñamos tecnología, inteligencia artificial y apoyo a las personas de una forma que entiende todo el mundo.</p>',
+   '<p>Somos una academia por internet. Es de la Asociación Euexia Rural. Enseñamos para que todo el mundo lo entienda.</p>')}
+</div></div>
+<div class="c estrecho">
+<h2>Nuestra filosofía</h2>
+{B('<p>Aprender no debería depender de saber leer textos difíciles, de tener tiempo de sobra ni de vivir en una ciudad. Por eso todo lo que hacemos tiene versión en lectura fácil, se puede escuchar, va a tu ritmo y parte de casos de la vida real: el trabajo, la casa, el pueblo y la asociación.</p><p>Somos una entidad social. Lo que se paga en la Academia va a los proyectos de apoyo comunitario de Euexia Rural.</p>',
+   '<p>Todo está en lectura fácil. Lo puedes escuchar. Vas a tu ritmo. Lo que pagas ayuda a los proyectos de Euexia Rural.</p>')}
+<h2>Qué queremos conseguir</h2>
+<ul class="lista-ok"><li>Que cualquier persona pueda usar la tecnología con seguridad y sin miedo.</li><li>Que pymes, autónomos y entidades del medio rural aprovechen la inteligencia artificial en su día a día.</li><li>Que la tecnología esté al servicio de las personas, también de las que necesitan apoyos.</li><li>Que profesionales y familias tengan formación práctica y accesible sobre autismo.</li></ul>
+<h2>Cuatro formas de aprender</h2><ul>{mods}</ul>
+<p><a class="btn" href="/formacion/">Ver toda la formación</a></p>
+<h2>Cómo enseñamos</h2>
+{B('<p>Con el <a href="/metodo/">Método AcademiAmable</a>: aquí se aprende tocando, con laboratorios, repasos espaciados, ejemplos resueltos y explicándoselo a alguien de tu vida. Lo validan personas con discapacidad.</p>', '<p>Aprendes probando y jugando. Lo revisan personas con discapacidad.</p>')}
+<h2>Quién está detrás</h2>
+<p>La <a href="https://euexiarural.com">Asociación Euexia Rural</a> trabaja desde 2016 en el apoyo comunitario a personas con discapacidad y en riesgo de exclusión en la comarca de Jerez de los Caballeros. Es hermana de <a href="https://esamable.es">IA-Mable</a>, que hace apps sencillas y accesibles para negocios.</p>
+<div class="acc"><a class="btn lin" href="/contacto/">Contacta con nosotros</a></div>
+</div>'''
+    pagina('academia', 'La Academia: quiénes somos y cómo enseñamos | AcademiAmable',
+           'AcademiAmable, la academia en línea de Euexia Rural: filosofía, objetivos, formas de aprender y método. Todo en versión Fácil.',
+           cuerpo, activo='/academia/', prioridad='0.6')
+
+
+FORM_CONTACTO = '''<form class="form-aa" data-form-contacto novalidate>
+<input type="hidden" name="motivo" value="{motivo}">
+<p class="trampa" aria-hidden="true"><label>No rellenes esto <input name="web" tabindex="-1" autocomplete="off"></label></p>
+{extra}
+<p><label for="fc-nombre{s}"><b>Tu nombre</b></label><br><input id="fc-nombre{s}" name="nombre" autocomplete="name" maxlength="80" required></p>
+<p><label for="fc-contacto{s}"><b>Teléfono o correo</b> para contestarte</label><br><input id="fc-contacto{s}" name="contacto" autocomplete="email" maxlength="120" required></p>
+<p><label for="fc-mensaje{s}"><b>{etq}</b></label><br><textarea id="fc-mensaje{s}" name="mensaje" rows="5" maxlength="3000"></textarea></p>
+<p><label class="chk"><input type="checkbox" name="acepto" value="1" required> He leído la <a href="/privacidad/">política de privacidad</a> y quiero que me contestéis.</label></p>
+<button class="btn" type="submit">Enviar</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form>'''
+
+
+def contacto():
+    opciones = ''.join(f'<option value="{v}">{t}</option>' for v, t in [('informacion', 'Quiero información'), ('aviso', 'Avisadme de una formación'), ('a-medida', 'Formación a medida'), ('otro', 'Otra cosa')])
+    extra = (f'<p><label for="fc-mot"><b>¿Sobre qué nos escribes?</b></label><br><select id="fc-mot" data-motivo>{opciones}</select></p>'
+             '<p><label for="fc-tema"><b>Formación o tema</b> (si quieres)</label><br><input id="fc-tema" name="tema" maxlength="160"></p>')
+    cuerpo = f'''
+<div class="pag-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › Contacto</p>
+<h1>Contacto</h1>
+{B('<p class="ent">Escríbenos por WhatsApp, por correo o con este formulario. Te contestamos lo antes posible.</p>', '<p>Escríbenos. Te contestamos pronto.</p>')}
+<div class="acc"><a class="btn" href="https://wa.me/{WA}" target="_blank" rel="noopener">WhatsApp {WA_TXT}</a><a class="btn lin" href="mailto:{ENTIDAD['correo']}">{ENTIDAD['correo']}</a></div>
+</div></div>
+<div class="c estrecho">
+<h2>Formulario</h2>
+{FORM_CONTACTO.format(motivo='informacion', extra=extra, s='', etq='Tu mensaje')}
+</div>'''
+    pagina('contacto', 'Contacto | AcademiAmable', 'Escribe a AcademiAmable por WhatsApp, correo o formulario: información, avisos de nuevas formaciones y formación a medida.',
+           cuerpo, activo='/contacto/', prioridad='0.5')
+
+
+def a_medida():
+    m = MODAL.get('a-medida', {'t': 'Formación a medida', 'd': '', 'df': '', 'para': '', 'tono': 'm2'})
+    extra = ('<p><label for="fm-entidad"><b>Entidad, empresa o centro</b></label><br><input id="fm-entidad" name="entidad" maxlength="120" autocomplete="organization"></p>'
+             '<p><label for="fm-personas"><b>¿Cuántas personas, más o menos?</b></label><br><input id="fm-personas" name="personas" inputmode="numeric" maxlength="20"></p>'
+             '<p><label for="fm-tema"><b>¿Sobre qué tema?</b></label><br><select id="fm-tema" name="tema">'
+             + ''.join(f'<option>{e(a["t"])}</option>' for a in AREAS) + '<option>Otro o varios</option></select></p>')
+    cuerpo = f'''
+<div class="pag-cab {m['tono']} mod-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › <a href="/formacion/">Formación</a> › {e(m['t'])}</p>
+<span class="etq">{e(m['para'])}</span>
+<h1>{e(m['t'])}</h1>
+{B('<p class="ent">' + e(m['d']) + '</p>', '<p>' + e(m['df']) + '</p>')}
+</div></div>
+<div class="c estrecho">
+<h2>Qué podemos ofrecer</h2>
+<ul class="lista-ok"><li>Formación en inteligencia artificial, tecnología centrada en la persona y autismo, adaptada a vuestro trabajo.</li><li>Sesiones en persona en la comarca o en línea, con tareas sobre vuestros propios casos.</li><li>Materiales accesibles: versión Fácil, audio, vídeos e infografías.</li><li>Acceso a la Academia para seguir practicando después.</li></ul>
+<h2>Cómo trabajamos</h2>
+<ol class="pasos-am"><li><b>Nos contáis qué necesitáis</b> con el formulario o por WhatsApp.</li><li><b>Hablamos</b> con vosotros para entender a vuestro equipo y vuestro día a día.</li><li><b>Os mandamos una propuesta</b> con contenidos, fechas, formato y precio.</li><li><b>Damos la formación</b> y os dejamos los materiales.</li><li><b>Revisamos juntos</b> qué ha funcionado y qué seguir practicando.</li></ol>
+<h2>Para quién</h2><p>Entidades sociales, centros educativos, ayuntamientos, centros de mayores, empresas y comercios. Precio especial para entidades sociales y para clientes de <a href="https://esamable.es">IA-Mable</a>.</p>
+<h2>Pedir una propuesta</h2>
+{FORM_CONTACTO.format(motivo='a-medida', extra=extra, s='-m', etq='Contadnos qué necesitáis')}
+</div>'''
+    pagina('formacion/a-medida', 'Formación a medida para entidades y equipos | AcademiAmable',
+           'Formación a medida en IA, tecnología centrada en la persona y autismo para entidades, centros educativos, ayuntamientos y empresas, con materiales en lectura fácil.',
+           cuerpo, activo='/formacion/', prioridad='0.7')
+
+
+def paginas_academia():
+    formacion_indice()
+    for m in MODALIDADES:
+        if m['id'] == 'a-medida':
+            a_medida()
+        else:
+            formacion_modalidad(m)
+    for f in FORMACIONES:
+        if not f.get('url'):
+            assert f['slug'] not in MODAL, f['slug']
+            formacion_ficha(f)
+    academia(); contacto()
 
 
 # ---------- Legal ----------
@@ -925,7 +1134,7 @@ def legal():
 <p><b>Responsable:</b> {ENTIDAD['nombre']} (CIF {ENTIDAD['cif']}), {ENTIDAD['dir']}. Contacto: {ENTIDAD['correo']}.</p>
 <h2>Qué datos tratamos</h2><p>Para hacer los cursos <b>no necesitas registrarte</b>. Tu progreso, tus respuestas y tus preferencias de «A tu manera» se guardan solo en tu navegador (almacenamiento local) y no nos llegan.</p>
 <p>Si pides el <b>certificado</b> de un curso, guardamos en nuestro servidor el nombre que escribes, la fecha y el código del certificado, solo para que cualquiera pueda comprobar que es auténtico con ese código. La base legal es tu petición. Lo guardamos mientras el certificado sea válido o hasta que nos pidas borrarlo.</p>
-<p>Si nos escribes por WhatsApp o por correo, tratamos tu nombre, tu teléfono o correo y lo que nos cuentes, solo para contestarte o avisarte de talleres. La base legal es tu consentimiento al escribirnos. Lo guardamos mientras haga falta para atenderte o hasta que nos pidas borrarlo.</p>
+<p>Si nos escribes por WhatsApp, por correo o con el formulario de contacto, tratamos tu nombre, tu teléfono o correo y lo que nos cuentes, solo para contestarte o avisarte de talleres. La base legal es tu consentimiento al escribirnos. Lo guardamos mientras haga falta para atenderte o hasta que nos pidas borrarlo.</p>
 <h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {ENTIDAD['correo']}. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
 <h2>Servicios de terceros</h2><p>La web se aloja en OVHcloud, en la Unión Europea. No usamos herramientas de publicidad ni de seguimiento.</p></div>'''
     pagina('privacidad', 'Política de privacidad | AcademiAmable', 'Cómo trata AcademiAmable tus datos: sin registro y con tu progreso guardado solo en tu dispositivo.', priv, prioridad='0.2')
@@ -1036,9 +1245,11 @@ self.addEventListener('fetch', e => {{
 
 if __name__ == '__main__':
     ilustraciones.generar()
-    portada(); catalogo(); ficha()
+    portada(); ficha(); paginas_academia()
+    for _m in C['modulos']:
+        modulo(_m)
     for Lc in LECCIONES.values():
         leccion(Lc)
     laboratorio(); metodo()
-    mapa(); mi_aprendizaje(); talleres(); entidades(); legal(); certificado(); error404(); tecnicos()
+    mapa(); mi_aprendizaje(); legal(); certificado(); error404(); tecnicos()
     print(f'{len(PAGINAS)} páginas indexables generadas.')

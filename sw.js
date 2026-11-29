@@ -1,6 +1,6 @@
 // AcademiAmable · funciona sin conexión con las páginas ya abiertas.
-const V = 'aa-d9341090';
-const BASE = ['/', '/estilos.css?v=682c10e0', '/app.js?v=4072bf39', '/labs.js?v=51653aac', '/img/logo.svg', '/fonts/montserrat-latin.woff2', '/fonts/nunito-latin.woff2', '/mi-aprendizaje/'];
+const V = 'aa-dd1f22ec';
+const BASE = ['/', '/estilos.css?v=def631f6', '/app.js?v=1fdc60c9', '/labs.js?v=51653aac', '/img/logo.svg', '/fonts/montserrat-latin.woff2', '/fonts/nunito-latin.woff2', '/mi-aprendizaje/'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
