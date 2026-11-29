@@ -763,3 +763,16 @@ q{quotes:"«" "»" "“" "”"}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{.cab,.pie-web,.panel,.nav-pasos,.oir,.hero-arte,.mini-ciclo,.lec-marco{display:none!important}.hero,.banda,.curso-cab,.lec-cab,.pag-cab{background:none!important}.producto,.prog-tar,.info{box-shadow:none}}
+
+/* ====== Botón flotante de WhatsApp ====== */
+.wa-zona{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40}
+.wa-float{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 18px 6px 6px;border-radius:999px;background:#fff;color:var(--k,#141414);border:2px solid #141414;box-shadow:0 8px 24px rgba(20,20,20,.22);font:800 1rem/1.1 Montserrat,system-ui,sans-serif;text-decoration:none;transition:transform .15s}
+.wa-float:hover{transform:translateY(-2px)}
+.wa-float:focus-visible{outline:4px solid #FFD90F;outline-offset:3px}
+.wa-float svg{flex:none;width:44px;height:44px;padding:7px;border-radius:50%;background:#25D366}
+.is-grande .wa-float{font-size:1.15rem;min-height:64px}
+.is-grande .wa-float svg{width:52px;height:52px}
+@media (max-width:480px){.wa-float{padding-right:14px;font-size:.95rem}}
+@media (prefers-reduced-motion:reduce){.wa-float{transition:none}.wa-float:hover{transform:none}}
+.pie-web{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media print{.wa-zona{display:none!important}}
