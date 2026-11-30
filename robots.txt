@@ -1,6 +1,8 @@
 User-agent: *
 Allow: /
 Disallow: /mi-aprendizaje/
+Disallow: /equipo/
+Disallow: /api/
 
 # Bienvenidos los buscadores con IA
 User-agent: GPTBot

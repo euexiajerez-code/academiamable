@@ -1,0 +1,4 @@
+# Solo se puede llamar a index.php; lib.php no se sirve.
+<Files "lib.php">
+Require all denied
+</Files>

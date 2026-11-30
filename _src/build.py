@@ -57,7 +57,7 @@ def huella(txt):
 
 
 CSS = leer('estilos.css')
-JS = leer('app.js')
+JS = leer('app.js') + '\n' + leer('cuenta.js')
 LABJS = leer('labs.js')
 V_CSS, V_JS, V_LAB = huella(CSS), huella(JS), huella(LABJS)
 
@@ -498,7 +498,7 @@ def ficha():
 <p class="pills"><span class="pill gratis">Gratis</span> <span class="pill">{C['horas']} horas</span> <span class="pill">6 módulos</span> <span class="pill">Con certificado</span></p>
 <h1>{e(C['titulo'])}: curso gratis de inteligencia artificial desde cero</h1>
 {B('<p class="ent">' + e(C['descripcion']) + '</p>', '<p>' + e(C['facil']) + '</p>')}
-<div class="acc"><a class="btn" href="{url_lec(primera[0])}">Empezar por la lección 1.1</a><a class="btn lin" href="{CURL}mapa/">Ver el mapa del curso</a></div>
+<div class="acc"><a class="btn" href="{url_lec(primera[0])}" data-apuntar="{C["slug"]}" data-tipo="inscrito">Empezar por la lección 1.1</a><a class="btn lin" href="{CURL}mapa/">Ver el mapa del curso</a></div>
 </div>
 <div class="prog-tar"><div class="emb-rej" aria-hidden="true">{''.join(ilu(MOD_ICO[n], 160, 160) for n in range(1, 7))}</div><p id="txt-prog" class="prog-txt">Tu progreso</p><div class="barra" data-barra="{ids}" data-txt="txt-prog" role="presentation"><i></i></div></div>
 </div></div>
@@ -835,11 +835,13 @@ def mi_aprendizaje():
                      f'<a href="{url_lec(lid)}"><span class="dom-num">{Lc["num"]}</span> {e(Lc["titulo"])}</a>'
                      f'<div class="barra peq" role="presentation"><i></i></div><p class="dom-txt"></p></li>')
     cuerpo = f'''
-<div class="pag-cab"><div class="c estrecho"><h1>Mi aprendizaje</h1>
-{B('<p>Aquí ves lo que llevas hecho. Tu progreso se guarda solo en este móvil u ordenador: no hace falta registrarse y nadie más lo ve.</p>',
-   '<p>Aquí ves lo que has hecho. Se guarda en tu móvil. No necesitas usuario ni contraseña.</p>')}
+<div class="pag-cab"><div class="c estrecho"><h1>Mi área de formación</h1>
+{B('<p>Tu cuenta de alumno o alumna, tus cursos y tu progreso. Lo gratis se puede hacer sin cuenta; con cuenta guardas el progreso en todos tus aparatos, te apuntas a cursos y te avisamos de lo que te interesa.</p>',
+   '<p>Aquí está tu cuenta y lo que has aprendido. Con cuenta, lo ves en todos tus aparatos.</p>')}
 </div></div>
 <div class="c estrecho">
+{cuenta_html()}
+<h2 class="sub-h" id="progreso">Tu progreso en «{e(C['titulo'])}»</h2>
 <section class="prog-tar ancho"><div class="emb-rej" aria-hidden="true">{''.join(ilu(MOD_ICO[n], 160, 160) for n in range(1, 7))}</div>
 <h2>{e(C['titulo'])}</h2>
 <p id="txt-mi" class="prog-txt"></p><div class="barra" data-barra="{ids}" data-txt="txt-mi"><i></i></div>
@@ -852,14 +854,174 @@ def mi_aprendizaje():
 <p id="mejor-prompt" class="aviso" hidden></p>
 <h2>Insignias</h2><div class="rej">{insignias}</div>
 <h2>Certificado</h2><p>Cuando termines todas las lecciones, consigue tu certificado en PDF con tu nombre y un código para comprobarlo.</p><p><a class="btn lin peq" href="/certificado/">Ir a mi certificado</a></p>
-<h2>Seguir en otro dispositivo</h2>
-<p>Copia tu código y pégalo en el otro móvil u ordenador, en esta misma página.</p>
+<h2>Seguir en otro aparato sin cuenta</h2>
+<p>Si no quieres cuenta, copia tu código y pégalo en el otro móvil u ordenador, en esta misma página.</p>
 <p><label for="codigo"><b>Tu código</b></label><br><textarea id="codigo" rows="3"></textarea></p>
 <div class="acc"><button class="btn" type="button" id="exportar">Copiar mi código</button><button class="btn lin" type="button" id="importar">Cargar un código</button></div>
 <p id="msg-cod" role="status" aria-live="polite" style="font-weight:700;margin-top:10px"></p>
 </div>'''
-    pagina('mi-aprendizaje', 'Mi aprendizaje | AcademiAmable', 'Tu progreso, insignias y certificado en AcademiAmable, guardados en tu propio dispositivo.',
+    pagina('mi-aprendizaje', 'Mi área de formación | AcademiAmable', 'Tu cuenta de AcademiAmable: perfil, cursos a los que te has apuntado, progreso, insignias y certificados.',
            cuerpo, activo='/mi-aprendizaje/', noindex=True)
+
+
+# ---------- Cuenta de alumnado (formularios de Mi área) ----------
+def _campo(id_, etq, tipo='text', extra='', req=False, ayuda=''):
+    r = ' required' if req else ''
+    a = f'<span class="ayuda" id="{id_}-ay">{ayuda}</span>' if ayuda else ''
+    db = f' aria-describedby="{id_}-ay"' if ayuda else ''
+    ob = ' <span class="req">(obligatorio)</span>' if req else ''
+    return f'<p class="campo"><label for="{id_}"><b>{etq}</b>{ob}</label>{a}<input id="{id_}" name="{id_.split("-", 1)[1]}" type="{tipo}"{extra}{r}{db}></p>'
+
+
+def _clave(id_, nombre, etq, auto, ayuda='', req=True):
+    a = f'<span class="ayuda" id="{id_}-ay">{ayuda}</span>' if ayuda else ''
+    db = f' aria-describedby="{id_}-ay"' if ayuda else ''
+    ob = ' <span class="req">(obligatorio)</span>' if req else ''
+    return (f'<p class="campo"><label for="{id_}"><b>{etq}</b>{ob}</label>{a}<span class="clave-caja">'
+            f'<input id="{id_}" name="{nombre}" type="password" autocomplete="{auto}" maxlength="200" required{db}>'
+            f'<button type="button" class="btn lin peq" data-ver-clave aria-pressed="false" aria-label="Ver la contraseña">Ver</button></span></p>')
+
+
+def _perfil_campos(pre):
+    perf = ''.join(f'<option value="{k}">{v}</option>' for k, v in [('particular', 'Particular'), ('profesional', 'Profesional o autónomo'), ('entidad', 'Entidad, empresa o centro'), ('docente', 'Docente'), ('familia', 'Familia')])
+    ints = ''.join(f'<label class="chk"><input type="checkbox" name="intereses" value="{a["id"]}"> {e(a["t"])}</label>' for a in AREAS)
+    return (f'<p class="campo"><label for="{pre}-perfil"><b>¿Cómo te describes mejor?</b></label><select id="{pre}-perfil" name="perfil">{perf}</select></p>'
+            + _campo(f'{pre}-municipio', 'Pueblo o ciudad', extra=' autocomplete="address-level2" maxlength="80"')
+            + f'<fieldset class="campo"><legend><b>¿Qué temas te interesan?</b></legend>{ints}</fieldset>')
+
+
+def cuenta_html():
+    cat = json.dumps([{'slug': f['slug'], 't': f['titulo'], 'url': url_form(f), 'estado': f['estado'],
+                       'mod': MODAL[f['modalidad']]['corto'], 'area': AREA[f['area']]['t']} for f in FORMACIONES], ensure_ascii=False)
+    curso = json.dumps({'slug': C['slug'], 'ids': [l[0] for l in TODAS]})
+    intro = B('<p>Con tu cuenta guardas tu progreso en todos tus aparatos, te apuntas a cursos, consigues tus certificados y te avisamos de las formaciones que te interesen. Es gratis.</p>',
+              '<p>Hacerte una cuenta es gratis. Así guardas lo que haces.</p>')
+    return f'''<section id="cuenta" class="cuenta" aria-labelledby="cuenta-t" data-cuenta>
+<h2 id="cuenta-t" class="sr">Tu cuenta</h2>
+<p class="cargando" data-c-cargando>Cargando tu cuenta…</p>
+
+<div data-c-fuera hidden>
+<div class="cuenta-tabs" role="tablist" aria-label="Entrar o darte de alta">
+<button type="button" role="tab" id="tab-alta" aria-controls="panel-alta" aria-selected="true" data-tab="alta">Darme de alta</button>
+<button type="button" role="tab" id="tab-entrar" aria-controls="panel-entrar" aria-selected="false" data-tab="entrar" tabindex="-1">Ya tengo cuenta</button>
+</div>
+<div role="tabpanel" id="panel-alta" aria-labelledby="tab-alta" class="cuenta-panel">
+{intro}
+<form class="form-aa" data-f-alta novalidate>
+<p class="trampa" aria-hidden="true"><label>No rellenes esto <input name="web" tabindex="-1" autocomplete="off"></label></p>
+{_campo('a-nombre', 'Nombre', extra=' autocomplete="given-name" maxlength="60"', req=True)}
+{_campo('a-apellidos', 'Apellidos', extra=' autocomplete="family-name" maxlength="80"')}
+{_campo('a-email', 'Correo electrónico', 'email', ' autocomplete="email" maxlength="120"', req=True, ayuda='Te mandaremos un enlace para confirmarlo.')}
+{_clave('a-clave', 'clave', 'Contraseña', 'new-password', 'Al menos 8 letras o números. Apúntala en un sitio seguro.')}
+{_perfil_campos('a')}
+<p><label class="chk"><input type="checkbox" name="acepto" value="1" required> <span>He leído y acepto la <a href="/privacidad/">política de privacidad</a>. <span class="req">(obligatorio)</span></span></label></p>
+<p><label class="chk"><input type="checkbox" name="comunicaciones" value="1"> <span>Quiero recibir avisos de nuevas formaciones por correo. Puedo quitarlo cuando quiera.</span></label></p>
+<button class="btn" type="submit">Crear mi cuenta</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form></div>
+<div role="tabpanel" id="panel-entrar" aria-labelledby="tab-entrar" class="cuenta-panel" hidden>
+<form class="form-aa" data-f-entrar novalidate>
+{_campo('e-email', 'Correo electrónico', 'email', ' autocomplete="email" maxlength="120"', req=True)}
+{_clave('e-clave', 'clave', 'Contraseña', 'current-password')}
+<button class="btn" type="submit">Entrar</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form>
+<details class="olvido"><summary>¿Has olvidado tu contraseña?</summary>
+<form class="form-aa" data-f-recuperar novalidate>
+{_campo('r-email', 'Tu correo electrónico', 'email', ' autocomplete="email" maxlength="120"', req=True, ayuda='Te mandamos un enlace para poner una contraseña nueva.')}
+<button class="btn lin" type="submit">Mandarme el enlace</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form></details>
+</div>
+</div>
+
+<div data-c-nueva hidden>
+<h3>Pon una contraseña nueva</h3>
+<form class="form-aa" data-f-nueva novalidate>
+{_clave('n-clave', 'clave', 'Contraseña nueva', 'new-password', 'Al menos 8 letras o números.')}
+<button class="btn" type="submit">Guardar y entrar</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form></div>
+
+<div data-c-dentro hidden>
+<div class="cuenta-hola"><p class="hola">Hola, <b data-u-nombre></b></p><button class="btn lin peq" type="button" data-salir>Salir de mi cuenta</button></div>
+<p class="aviso" data-c-verificar hidden>Confirma tu correo con el enlace que te hemos mandado. ¿No te ha llegado? Mira en «correo no deseado» o <button type="button" class="enlace" data-reenviar>mándamelo otra vez</button>. <span data-reenviar-msg role="status"></span></p>
+<h3>Mis cursos y formaciones</h3>
+<ul class="mis-form" data-mis-inscritos role="list"></ul>
+<p data-sin-inscritos hidden>Aún no te has apuntado a nada. <a href="/formacion/">Mira toda la formación</a> o <a href="{CURL}">empieza el curso gratis de IA</a>.</p>
+<h3>Me avisaréis de</h3>
+<ul class="mis-form" data-mis-avisos role="list"></ul>
+<p data-sin-avisos hidden>Cuando pulses «Avísame» en una formación, aparecerá aquí.</p>
+<details class="cuenta-sec"><summary>Mi perfil</summary>
+<form class="form-aa" data-f-perfil novalidate>
+{_campo('p-nombre', 'Nombre', extra=' autocomplete="given-name" maxlength="60"', req=True)}
+{_campo('p-apellidos', 'Apellidos', extra=' autocomplete="family-name" maxlength="80"')}
+<p class="campo"><b>Correo electrónico</b><br><span data-u-email></span></p>
+{_campo('p-telefono', 'Teléfono (si quieres que te llamemos o escribamos por WhatsApp)', 'tel', ' autocomplete="tel" maxlength="20"')}
+{_perfil_campos('p')}
+{_campo('p-provincia', 'Provincia', extra=' autocomplete="address-level1" maxlength="40"')}
+{_campo('p-entidad', 'Entidad, empresa o centro (si es el caso)', extra=' autocomplete="organization" maxlength="120"')}
+<p><label class="chk"><input type="checkbox" name="comunicaciones" value="1"> <span>Quiero recibir avisos de nuevas formaciones por correo.</span></label></p>
+<p><label class="chk"><input type="checkbox" name="guardar_prefs" value="1" checked> <span>Guardar en mi cuenta mis ajustes de «A tu manera» (Fácil, letra grande…).</span></label></p>
+<button class="btn" type="submit">Guardar mi perfil</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form></details>
+<details class="cuenta-sec"><summary>Cambiar mi contraseña</summary>
+<form class="form-aa" data-f-clave novalidate>
+{_clave('k-actual', 'actual', 'Contraseña actual', 'current-password')}
+{_clave('k-nueva', 'nueva', 'Contraseña nueva', 'new-password', 'Al menos 8 letras o números.')}
+<button class="btn" type="submit">Cambiar</button> <span class="form-msg" role="status" aria-live="polite"></span>
+</form></details>
+<details class="cuenta-sec"><summary>Mis datos</summary>
+<p><a class="btn lin peq" href="/api/?a=exportar">Descargar todos mis datos</a></p>
+<form class="form-aa" data-f-borrar novalidate><p>Si borras tu cuenta, se borran tus datos, tu progreso guardado y tus inscripciones. No se puede deshacer. Los certificados ya emitidos se siguen pudiendo comprobar.</p>
+{_clave('b-clave', 'clave', 'Escribe tu contraseña para confirmarlo', 'current-password')}
+<button class="btn peligro" type="submit">Borrar mi cuenta</button> <span class="form-msg" role="status" aria-live="polite"></span></form>
+</details>
+<p data-equipo hidden><a class="btn lin peq" href="/equipo/">Panel del equipo</a></p>
+</div>
+</section>
+<script type="application/json" id="aa-cat">{cat}</script>
+<script type="application/json" id="aa-curso">{curso}</script>'''
+
+
+# ---------- Panel del equipo (solo cuentas del equipo; los datos los da /api/?a=equipo) ----------
+def equipo():
+    cuerpo = '''
+<div class="pag-cab"><div class="c"><h1>Panel del equipo</h1><p>Alumnado, inscripciones y avisos de la Academia. Solo lo ven las cuentas del equipo.</p></div></div>
+<div class="c" id="equipo-app">
+<p data-eq-msg role="status">Cargando…</p>
+<div data-eq hidden>
+<ul class="eq-cifras" role="list" data-eq-cifras></ul>
+<h2>Interés por formación</h2>
+<div class="tabla-env"><table class="tabla"><caption class="sr">Inscripciones y avisos por formación</caption><thead><tr><th scope="col">Formación</th><th scope="col">Apuntados</th><th scope="col">Piden aviso</th></tr></thead><tbody data-eq-form></tbody></table></div>
+<h2>Alumnado</h2>
+<p><label for="eq-buscar"><b>Buscar</b></label> <input id="eq-buscar" data-eq-buscar placeholder="Nombre, correo o pueblo"> <button class="btn lin peq" type="button" data-eq-csv="usuarios">Descargar alumnado (CSV)</button> <button class="btn lin peq" type="button" data-eq-csv="inscripciones">Descargar inscripciones (CSV)</button></p>
+<div class="tabla-env"><table class="tabla"><caption class="sr">Alumnado</caption><thead><tr><th scope="col">Nombre</th><th scope="col">Correo</th><th scope="col">Teléfono</th><th scope="col">Pueblo</th><th scope="col">Perfil</th><th scope="col">Lecciones</th><th scope="col">Avisos por correo</th><th scope="col">Alta</th></tr></thead><tbody data-eq-us></tbody></table></div>
+<p class="nota">Solo podéis escribir para avisar de formaciones a quien tenga «Avisos por correo: sí».</p>
+</div></div>
+<script>
+(function(){
+var CAT={};try{JSON.parse(document.getElementById('aa-cat').textContent).forEach(function(f){CAT[f.slug]=f.t;});}catch(e){}
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var msg=document.querySelector('[data-eq-msg]'),D=null;
+fetch('/api/?a=equipo',{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){
+ if(!d.ok){msg.innerHTML=esc(d.error||'No tienes acceso.')+' <a href="/mi-aprendizaje/#cuenta">Entra con la cuenta del equipo</a>.';return;}
+ D=d;msg.hidden=true;document.querySelector('[data-eq]').hidden=false;
+ var ins=d.inscripciones,por={};ins.forEach(function(i){por[i.formacion]=por[i.formacion]||{inscrito:0,aviso:0};por[i.formacion][i.tipo]++;});
+ var ver=d.usuarios.filter(function(u){return +u.verificado;}).length, com=d.usuarios.filter(function(u){return +u.comunicaciones;}).length;
+ document.querySelector('[data-eq-cifras]').innerHTML=[['Cuentas',d.usuarios.length],['Correo confirmado',ver],['Aceptan avisos',com],['Avisos pedidos',ins.filter(function(i){return i.tipo==='aviso';}).length]].map(function(x){return '<li><b>'+x[1]+'</b><span>'+x[0]+'</span></li>';}).join('');
+ document.querySelector('[data-eq-form]').innerHTML=Object.keys(por).sort(function(a,b){return (por[b].inscrito+por[b].aviso)-(por[a].inscrito+por[a].aviso);}).map(function(k){return '<tr><td>'+esc(CAT[k]||k)+'</td><td>'+por[k].inscrito+'</td><td>'+por[k].aviso+'</td></tr>';}).join('')||'<tr><td colspan="3">Aún no hay.</td></tr>';
+ pintar('');
+});
+function pintar(q){q=q.toLowerCase();document.querySelector('[data-eq-us]').innerHTML=D.usuarios.filter(function(u){return !q||(u.nombre+' '+u.apellidos+' '+u.email+' '+u.municipio).toLowerCase().indexOf(q)>=0;}).map(function(u){return '<tr><td>'+esc(u.nombre+' '+u.apellidos)+'</td><td>'+esc(u.email)+(+u.verificado?'':' (sin confirmar)')+'</td><td>'+esc(u.telefono)+'</td><td>'+esc(u.municipio)+'</td><td>'+esc(D.perfiles[u.perfil]||u.perfil)+'</td><td>'+u.lecciones+(u.certificados.length?' · certificado':'')+'</td><td>'+(+u.comunicaciones?'sí':'no')+'</td><td>'+esc((u.creado||'').slice(0,10))+'</td></tr>';}).join('');}
+document.querySelector('[data-eq-buscar]').addEventListener('input',function(e){pintar(e.target.value);});
+document.querySelectorAll('[data-eq-csv]').forEach(function(b){b.addEventListener('click',function(){
+ var filas=b.dataset.eqCsv==='usuarios'?[['nombre','apellidos','correo','confirmado','telefono','pueblo','provincia','perfil','entidad','intereses','avisos_por_correo','lecciones','alta','ultimo_acceso']].concat(D.usuarios.map(function(u){return [u.nombre,u.apellidos,u.email,+u.verificado?'si':'no',u.telefono,u.municipio,u.provincia,u.perfil,u.entidad,(JSON.parse(u.intereses||'[]')).join(' '),+u.comunicaciones?'si':'no',u.lecciones,u.creado,u.ultimo_acceso||''];}))
+  :[['formacion','tipo','fecha','nombre','apellidos','correo','telefono','avisos_por_correo']].concat(D.inscripciones.map(function(i){return [CAT[i.formacion]||i.formacion,i.tipo,i.fecha,i.nombre,i.apellidos,i.email,i.telefono,+i.comunicaciones?'si':'no'];}));
+ var csv='\\ufeff'+filas.map(function(f){return f.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"';}).join(';');}).join('\\r\\n');
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='academiamable-'+b.dataset.eqCsv+'.csv';a.click();
+});});
+})();
+</script>'''
+    cat = json.dumps([{'slug': f['slug'], 't': f['titulo']} for f in FORMACIONES], ensure_ascii=False)
+    cuerpo += f'<script type="application/json" id="aa-cat">{cat}</script>'
+    pagina('equipo', 'Panel del equipo | AcademiAmable', 'Panel interno del equipo de AcademiAmable.', cuerpo, noindex=True)
 
 
 # ---------- Talleres ----------
@@ -1000,10 +1162,11 @@ def formacion_ficha(f):
     conts = ''.join(f'<li>{e(c)}</li>' for c in f.get('contenidos', []))
     pills = ''.join(f'<span class="pill{" gratis" if p == "Gratis" else ""}">{e(p)}</span> ' for p in [f.get('precio') or 'Precio por anunciar', f.get('duracion')] if p)
     if f['estado'] == 'disponible':
-        cta = f'<a class="btn" href="{url_form(f)}">Empezar</a>'
+        cta = f'<a class="btn" href="{url_form(f)}" data-apuntar="{f["slug"]}" data-tipo="inscrito">Empezar</a>'
     else:
-        cta = (f'<a class="btn" href="{wa_aviso(f)}" target="_blank" rel="noopener">Avísame cuando salga</a>'
-               f'<a class="btn lin" href="/contacto/?motivo=aviso&amp;tema={e(f["titulo"])}">Avisadme por correo</a>')
+        cta = (f'<a class="btn" href="/mi-aprendizaje/?apuntar={f["slug"]}&amp;tipo=aviso#cuenta" data-apuntar="{f["slug"]}" data-tipo="aviso">Avísame cuando salga</a>'
+               f'<a class="btn lin" href="{wa_aviso(f)}" target="_blank" rel="noopener">Avísame por WhatsApp</a>'
+               '<p class="form-msg" data-apuntar-msg role="status" aria-live="polite"></p>')
     revisar = '<p class="aviso">Propuesta en revisión por profesionales del área.</p>' if f.get('revisar') else ''
     cuerpo = f'''
 <div class="pag-cab {a['tono']} mod-cab"><div class="c estrecho"><p class="migas"><a href="/">Inicio</a> › <a href="/formacion/{m['id']}/">{e(m['t'])}</a> › {e(f['titulo'])}</p>
@@ -1132,12 +1295,20 @@ def legal():
     pagina('aviso-legal', 'Aviso legal | AcademiAmable', 'Datos de la entidad titular de AcademiAmable y condiciones de uso.', aviso, prioridad='0.2')
     priv = f'''<div class="c estrecho"><h1>Política de privacidad</h1>
 <p><b>Responsable:</b> {ENTIDAD['nombre']} (CIF {ENTIDAD['cif']}), {ENTIDAD['dir']}. Contacto: {ENTIDAD['correo']}.</p>
-<h2>Qué datos tratamos</h2><p>Para hacer los cursos <b>no necesitas registrarte</b>. Tu progreso, tus respuestas y tus preferencias de «A tu manera» se guardan solo en tu navegador (almacenamiento local) y no nos llegan.</p>
+<h2>Qué datos tratamos</h2><p>Para hacer los cursos <b>no necesitas registrarte</b>. Si no tienes cuenta, tu progreso, tus respuestas y tus preferencias de «A tu manera» se guardan solo en tu navegador (almacenamiento local) y no nos llegan.</p>
 <p>Si pides el <b>certificado</b> de un curso, guardamos en nuestro servidor el nombre que escribes, la fecha y el código del certificado, solo para que cualquiera pueda comprobar que es auténtico con ese código. La base legal es tu petición. Lo guardamos mientras el certificado sea válido o hasta que nos pidas borrarlo.</p>
 <p>Si nos escribes por WhatsApp, por correo o con el formulario de contacto, tratamos tu nombre, tu teléfono o correo y lo que nos cuentes, solo para contestarte o avisarte de talleres. La base legal es tu consentimiento al escribirnos. Lo guardamos mientras haga falta para atenderte o hasta que nos pidas borrarlo.</p>
+<h2>Si te creas una cuenta</h2><p>La cuenta es <b>voluntaria</b>: sirve para guardar tu progreso en cualquier aparato, apuntarte a formaciones y pedir avisos.</p>
+<ul><li><b>Datos:</b> nombre, correo y contraseña (guardada cifrada, nadie puede leerla); y si quieres, apellidos, teléfono, pueblo, provincia, perfil, entidad y temas que te interesan. También tu progreso, las formaciones a las que te apuntas y las fechas de alta y de último acceso.</li>
+<li><b>Para qué:</b> darte acceso a tu área, guardar tu progreso, emitir tus certificados, organizar las formaciones y, solo si lo marcas, avisarte por correo de formaciones nuevas.</li>
+<li><b>Base legal:</b> la prestación del servicio que pides al darte de alta, y tu consentimiento para los avisos, que puedes retirar en tu perfil cuando quieras.</li>
+<li><b>Quién lo ve:</b> solo el equipo de la Asociación que organiza la Academia. No se lo damos a nadie ni lo usamos para publicidad. Los datos se guardan en nuestro alojamiento de OVHcloud, en la Unión Europea.</li>
+<li><b>Cuánto tiempo:</b> mientras tengas la cuenta. Si la borras desde «Mi área», se borran al momento tus datos, tu progreso y tus inscripciones. Las cuentas sin uso durante 3 años se borran.</li>
+<li><b>Cookie:</b> al entrar se guarda una cookie técnica (aa_sesion) para que no tengas que escribir la contraseña en cada página. Dura 60 días o hasta que salgas.</li></ul>
+<p>Desde «Mi área» puedes ver y cambiar tus datos, descargarlos en un archivo y borrar tu cuenta.</p>
 <h2>Tus derechos</h2><p>Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {ENTIDAD['correo']}. Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
 <h2>Servicios de terceros</h2><p>La web se aloja en OVHcloud, en la Unión Europea. No usamos herramientas de publicidad ni de seguimiento.</p></div>'''
-    pagina('privacidad', 'Política de privacidad | AcademiAmable', 'Cómo trata AcademiAmable tus datos: sin registro y con tu progreso guardado solo en tu dispositivo.', priv, prioridad='0.2')
+    pagina('privacidad', 'Política de privacidad | AcademiAmable', 'Cómo trata AcademiAmable tus datos: sin registro obligatorio, y qué guardamos si te creas una cuenta.', priv, prioridad='0.2')
     cook = '''<div class="c estrecho"><h1>Política de cookies</h1>
 <p>AcademiAmable <b>no usa cookies</b> de análisis, publicidad ni seguimiento.</p>
 <p>Usa el almacenamiento local de tu navegador solo para cosas que tú eliges: tus preferencias de «A tu manera» (aa-prefs) y tu progreso en los cursos (aa-progreso). También guarda en caché las páginas que visitas para que funcionen sin conexión. Son técnicas, necesarias para el servicio que pides, y no necesitan consentimiento.</p>
@@ -1209,7 +1380,7 @@ def tecnicos():
     escribir('labs.js', LABJS)
     urls = ''.join(f'<url><loc>{DOM}/{r + "/" if r else ""}</loc><lastmod>{HOY}</lastmod><priority>{p}</priority></url>' for r, p in PAGINAS)
     escribir('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    escribir('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /mi-aprendizaje/\n\n'
+    escribir('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /mi-aprendizaje/\nDisallow: /equipo/\nDisallow: /api/\n\n'
              '# Bienvenidos los buscadores con IA\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\n'
              'User-agent: ClaudeBot\nAllow: /\nUser-agent: Claude-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\n'
              f'Sitemap: {DOM}/sitemap.xml\n')
@@ -1232,7 +1403,8 @@ self.addEventListener('install', e => {{ e.waitUntil(caches.open(V).then(c => c.
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
   const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  const u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.endsWith('.php') || u.pathname.startsWith('/equipo/')) return;
   if (r.mode === 'navigate') {{
     e.respondWith(fetch(r).then(res => {{ const c = res.clone(); caches.open(V).then(k => k.put(r, c)); return res; }})
       .catch(() => caches.match(r).then(m => m || caches.match('/'))));
@@ -1251,5 +1423,5 @@ if __name__ == '__main__':
     for Lc in LECCIONES.values():
         leccion(Lc)
     laboratorio(); metodo()
-    mapa(); mi_aprendizaje(); legal(); certificado(); error404(); tecnicos()
+    mapa(); mi_aprendizaje(); legal(); certificado(); equipo(); error404(); tecnicos()
     print(f'{len(PAGINAS)} páginas indexables generadas.')

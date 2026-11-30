@@ -5,3 +5,5 @@ _src/__pycache__/
 # Certificados emitidos (solo viven en el servidor)
 certificado/datos/*.jsonl
 contacto/datos/*.jsonl
+api/datos/*.sqlite*
+api/datos/sesiones/

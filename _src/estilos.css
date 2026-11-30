@@ -938,3 +938,42 @@ q{quotes:"«" "»" "“" "”"}
 @media (max-width:520px){.lt{grid-template-columns:auto 1fr}.lt-n{display:none}.lt-m{grid-column:2}}
 .cat-para{margin:0;font:800 .92rem Montserrat,sans-serif;color:var(--k)}
 .cat-sec .sub-h{margin-top:56px}
+
+/* ====== Cuenta de alumnado ====== */
+.cuenta{margin:8px 0 40px;padding:24px clamp(16px,4vw,32px);border:2px solid var(--k);border-radius:var(--rad);background:var(--w);box-shadow:0 6px 0 var(--k)}
+.cuenta .cargando{margin:0;font-weight:700}
+.cuenta-tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.cuenta-tabs [role=tab]{font:800 1rem Montserrat,sans-serif;padding:12px 18px;border-radius:99px;border:2px solid var(--k);background:var(--w);color:var(--k);cursor:pointer;min-height:48px}
+.cuenta-tabs [role=tab][aria-selected=true]{background:var(--k);color:var(--w)}
+.cuenta-tabs [role=tab]:focus-visible{outline:4px solid var(--y);outline-offset:3px}
+.form-aa .campo{margin:0 0 16px}
+.form-aa .campo label,.form-aa .campo legend{display:block;margin-bottom:6px}
+.form-aa .ayuda{display:block;font-size:.9rem;color:var(--m);margin:-2px 0 6px}
+.form-aa .req{font-weight:400;font-size:.85rem;color:var(--m)}
+.form-aa fieldset{border:0;padding:0}
+.form-aa fieldset .chk{margin:6px 0}
+.clave-caja{display:flex;gap:8px;align-items:stretch}
+.clave-caja input{flex:1}
+.clave-caja .btn{flex:none}
+.olvido{margin-top:18px}
+.olvido summary,.cuenta-sec summary{cursor:pointer;font-weight:800;padding:10px 0;min-height:44px}
+.cuenta-sec{border-top:2px solid var(--g);margin-top:12px;padding-top:4px}
+.cuenta-hola{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cuenta-hola .hola{margin:0;font:800 1.3rem Montserrat,sans-serif}
+.cuenta h3{margin-top:24px}
+.mis-form{list-style:none;padding:0;margin:8px 0 12px;display:flex;flex-direction:column;gap:8px}
+.mis-form li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border:2px solid var(--g);border-radius:var(--rad-s);max-width:none}
+.mis-form li>a{font-weight:800;color:var(--k)}
+.mis-area{font-size:.85rem;color:var(--m)}
+.mis-barra{width:140px;display:inline-block;vertical-align:middle}
+.mis-pc{font-size:.9rem;font-weight:700}
+.enlace{background:none;border:0;padding:0;font:inherit;color:var(--t2);text-decoration:underline;cursor:pointer;min-height:24px}
+.btn.peligro{background:#A3000D;border-color:#A3000D;color:#fff;box-shadow:0 4px 0 #5c0008}
+/* Panel del equipo */
+.eq-cifras{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.eq-cifras li{border:2px solid var(--k);border-radius:var(--rad-s);padding:14px;display:flex;flex-direction:column;max-width:none}
+.eq-cifras b{font:900 2rem Montserrat,sans-serif}
+.tabla-env{overflow-x:auto;border:2px solid var(--k);border-radius:var(--rad-s)}
+.tabla{border-collapse:collapse;width:100%;font-size:.92rem}
+.tabla th,.tabla td{padding:8px 10px;border-bottom:1px solid var(--g);text-align:left;vertical-align:top}
+.tabla th{background:var(--g)}

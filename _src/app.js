@@ -101,9 +101,20 @@
   /* Progreso */
   var prog = LS.get('aa-progreso', { lecciones: {}, cuestionarios: {} });
   ['lecciones', 'cuestionarios', 'labs', 'meta', 'leitner', 'estado'].forEach(function (k) { prog[k] = prog[k] || {}; });
-  function guardarProg() { LS.set('aa-progreso', prog); pintarProgreso(); }
+  function guardarProg() { LS.set('aa-progreso', prog); pintarProgreso(); if (window.AA && window.AA.alGuardar) window.AA.alGuardar(); }
+  /* Mezcla otro progreso (de otro aparato o de la cuenta) con este, sin perder nada */
+  function mezclar(d) {
+    if (!d || !d.lecciones) return false;
+    Object.keys(d.lecciones).forEach(function (k) { if (!prog.lecciones[k]) prog.lecciones[k] = d.lecciones[k]; });
+    Object.keys(d.cuestionarios || {}).forEach(function (k) { prog.cuestionarios[k] = Math.max(prog.cuestionarios[k] || 0, d.cuestionarios[k]); });
+    Object.keys(d.labs || {}).forEach(function (k) { prog.labs[k] = Math.max(prog.labs[k] || 0, d.labs[k]); });
+    ['meta', 'leitner', 'estado'].forEach(function (g) { Object.keys(d[g] || {}).forEach(function (k) { if (prog[g][k] == null) prog[g][k] = d[g][k]; }); });
+    if (d.meta && d.meta.cert) { prog.meta.cert = prog.meta.cert || {}; Object.keys(d.meta.cert).forEach(function (k) { prog.meta.cert[k] = prog.meta.cert[k] || d.meta.cert[k]; }); }
+    if (d.leitnerSesion > (prog.leitnerSesion || 0)) prog.leitnerSesion = d.leitnerSesion;
+    return true;
+  }
   /* labs.js usa este mismo objeto para guardar sus resultados */
-  window.AA = { prog: prog, guardar: guardarProg };
+  window.AA = { prog: prog, guardar: guardarProg, mezclar: mezclar, prefs: prefs, ponerPrefs: function (p) { Object.keys(OPC).forEach(function (k) { prefs[k] = !!p[k]; }); LS.set('aa-prefs', prefs); aplicar(); } };
 
   /* Cuestionarios corregidos al momento */
   document.querySelectorAll('form.quiz').forEach(function (f) {
@@ -228,12 +239,7 @@
     var msg = document.getElementById('msg-cod');
     try {
       var d = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('codigo').value.trim()))));
-      if (!d.lecciones) throw 0;
-      Object.keys(d.lecciones).forEach(function (k) { prog.lecciones[k] = d.lecciones[k]; });
-      Object.keys(d.cuestionarios || {}).forEach(function (k) { prog.cuestionarios[k] = Math.max(prog.cuestionarios[k] || 0, d.cuestionarios[k]); });
-      Object.keys(d.labs || {}).forEach(function (k) { prog.labs[k] = Math.max(prog.labs[k] || 0, d.labs[k]); });
-      ['meta', 'leitner', 'estado'].forEach(function (g) { Object.keys(d[g] || {}).forEach(function (k) { prog[g][k] = d[g][k]; }); });
-      if (d.leitnerSesion > (prog.leitnerSesion || 0)) prog.leitnerSesion = d.leitnerSesion;
+      if (!mezclar(d)) throw 0;
       guardarProg(); msg.textContent = 'Listo: tu progreso se ha cargado.';
     } catch (e) { msg.textContent = 'Ese código no es válido. Cópialo entero y vuelve a probar.'; }
   });
